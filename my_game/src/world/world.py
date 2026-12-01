@@ -10,6 +10,7 @@ class World:
         self.WORLD_HEIGHT = 5000
         self.mouse_current_pos = (0,0)
         self.mouse_new_pos = (0,0)
+        self.objects = []
 
     def mouse_position(self):
         self.mouse_pos_x, self.mouse_pos_y = pygame.mouse.get_pos()
@@ -31,4 +32,24 @@ class World:
             
             # print(f"Offset X: {offsetX}, Offset Y: {offsetY}")
             # print(f"Camera: X: {self.camera[0]}, Camera Y: {self.camera[1]}")
+        
+    def spawn_objects(self, obj, *obj_arguments):
+        new_object = obj(*obj_arguments)
+        # print(self.objects)
+        # print(new_object)
+
+        self.objects.append(new_object)
+
+    def object_search(self,target_obj):
+        target_list = []
+        for i in range(len(self.objects)):
+
+            if (isinstance(self.objects[i],target_obj)):
+                
+                target_list.append(self.objects[i])
+
+        return target_list
+
+
+
     

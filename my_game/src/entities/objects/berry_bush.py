@@ -1,12 +1,32 @@
 import pygame
+import random
+from src.entities.items.berry import Berry
 class BerryBush:
     def __init__(self, x, y, size, assets):
         self.location = (x,y)
+        self.size = size
         self.ripe = assets.berry_bush_ripe
         self.unripe = assets.berry_bush_unripe
         self.fruit_ready = True
+        self.berry_quantity = random.randint(1,3)
         self.image = pygame.transform.scale(self.fruit_state, (size, size))
         self.radius = 50
+
+    def harvest_bush(self,world,assets):
+        if self.fruit_ready == True:
+            if (self.berry_quantity == 1):
+                world.spawn_objects(Berry,self.location[0],self.location[1],50,assets)
+            elif (self.berry_quantity == 2):
+                world.spawn_objects(Berry,self.location[0],self.location[1],50,assets)
+                world.spawn_objects(Berry,self.location[0] - 10,self.location[1] + 10,50,assets)
+            elif (self.berry_quantity == 3):
+                world.spawn_objects(Berry,self.location[0],self.location[1],50,assets)
+                world.spawn_objects(Berry,self.location[0] - 10,self.location[1] + 10,50,assets)
+                world.spawn_objects(Berry,self.location[0] +10,self.location[1] + 20,50,assets)
+
+
+            self.fruit_ready = False
+            self.image = pygame.transform.scale(self.fruit_state, (self.size, self.size))
 
 
     @property

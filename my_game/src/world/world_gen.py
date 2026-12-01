@@ -2,11 +2,19 @@ import random
 import math
 from src.entities.objects.tree import Tree
 from src.entities.objects.berry_bush import BerryBush
-# asset_manage = Asset_Manager()
+
+"""
+trees = []
+berry_bushs = []
+flora = [trees[] and berry_bushs[]]
+
+generate_flora -> generates trees, and bushes (question: Should we make it generate more? (no I dont think so))
+reason: because berry items dont need to generate on world load. but after some time in game when harvest is triggered
+"""
 class World_Gen:
     def __init__(self, assets):
         self.assets = assets
-        self.trees = []
+        # self.trees = []
         self.berry_bushs = []
         self.flora = []
 
@@ -27,7 +35,7 @@ class World_Gen:
         if (random_flora == 1):
             tree_shrub = Tree(flora_x,flora_y, 50, assets)
             grid[0][0] = tree_shrub
-            self.trees.append(tree_shrub)
+            # self.trees.append(tree_shrub)
             self.flora.append(tree_shrub)
             
         elif (random_flora == 2):
@@ -56,17 +64,24 @@ class World_Gen:
                             if (random_flora == 1):
                                 tree_shrub = Tree(object_x,object_y, 50, assets)
                                 grid[i][j] = tree_shrub
-                                self.trees.append(tree_shrub)
+                                # self.trees.append(tree_shrub)
                                 self.flora.append(tree_shrub)
                                 
                             elif (random_flora == 2):
                                 berry_bush_shrub = BerryBush(object_x, object_y, 20, assets)
-                                grid[0][0] = berry_bush_shrub
+                                grid[i][j] = berry_bush_shrub
                                 self.berry_bushs.append(berry_bush_shrub)
                                 self.flora.append(berry_bush_shrub)
+                                
                     
                             
                     # if (distance > tree_list[k][3]):
+
+
+    def generate_entities(self, obj, *obj_arguments):
+        pass
+
+
 
 
 

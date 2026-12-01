@@ -1,10 +1,12 @@
 import pygame
 from src.core.asset_manager import Asset_Manager
-from src.entities.objects.tree import Tree
 from src.world.world_gen import World_Gen
 import src.rendering.renderer as renderer
 from src.world.world import World
 import src.core.controls as controls
+from src.entities.items.berry import Berry
+
+from src.entities.animals.deer import Deer
 #pygame setup
 
 pygame.init()
@@ -30,6 +32,7 @@ world_generation.generate_flora(world_object.half_width,world_object.half_height
 pygame.display.set_caption('Simulation')
 # resize images
 #img_large = pygame.transform.scale(img, (200, 200))
+deer_temp = Deer(world_object.half_width,world_object.half_height,asset_manage)
 while running:
 
     #poll for events
@@ -38,7 +41,7 @@ while running:
     #     if event.type == pygame.QUIT:
     #         running = False
 
-    running = controls.game_controls(world_object)
+    running = controls.game_controls(world_object,asset_manage)
     # fill the screen with a color to erase last frame
     screen.fill("cyan")
 
@@ -47,9 +50,32 @@ while running:
     # the -150 is a offset to center landmass.
     renderer.draw_landmass(pygame, screen, world_object)
     # pygame.draw.rect(screen, "green", ((world_object.half_width - 300) ,(world_object.half_height - 300),600,600))
-    # attempting to draw trees
-    for flora in world_generation.flora:
+
+
+
+    # renderer isnt connected. our list only generates in world gen and renders that causing new objects to not render
+    # we need to make rendeering work with stuff in game time not just stuff generating now.
+    for flora in world_generation.flora: # change back to world_generation.flora when testing is done 
         renderer.draw_objects(flora, screen,world_object)
+        # flora.harvest_bush(world_object,asset_manage)
+        
+    for object in world_object.objects:
+        renderer.draw_objects(object,screen,world_object)
+
+
+    
+    # this was for a test delete it
+  
+    deer_temp.update(world_generation,world_object,asset_manage,Berry)
+    deer_tempX = deer_temp.location[0] - world_object.camera[0]
+    deer_tempY = deer_temp.location[1] - world_object.camera[1]
+    deer_temp_tuple = (    deer_tempX + deer_temp.image.get_width() / 2,
+    deer_tempY + deer_temp.image.get_height() / 2)
+    pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,50,2)
+    renderer.draw_objects(deer_temp,screen,world_object)
+
+
+    
     # screen.blit(asset_manage.img_small,(350,350))
 
     # flip() the display to put your work on screen

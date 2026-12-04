@@ -11,6 +11,9 @@ class World:
         self.mouse_current_pos = (0,0)
         self.mouse_new_pos = (0,0)
         self.objects = []
+        self.berry_bushs = []
+        self.flora = []
+        self.landmasses = []
 
     def mouse_position(self):
         self.mouse_pos_x, self.mouse_pos_y = pygame.mouse.get_pos()
@@ -49,6 +52,9 @@ class World:
                 target_list.append(self.objects[i])
 
         return target_list
+
+
+
 
 
 

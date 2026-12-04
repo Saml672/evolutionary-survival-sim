@@ -68,14 +68,14 @@ class Deer:
     QUESTION: SHOULD IDLE HAVE PRORITY OVER HUNGRY?
     if behavior == HUNGRY
     """
-    def update(self,world_gen,world,assets,food):
+    def update(self,world,assets,food):
         self.hunger_state()
         self.evaluate_behavior()
 
         print(f"State: {self.behavior}")
         print(f"Hunger: {self.hunger}")
         if self.behavior == Behavior.HUNGRY:
-            self.search_for_food(world_gen,world,assets,food)
+            self.search_for_food(world,assets,food)
         elif self.behavior == Behavior.WANDER:
             self.wandering()
             self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
@@ -107,12 +107,12 @@ class Deer:
 
         current_time = pygame.time.get_ticks()
         if current_time - self.state_start_time >= self.state_duration:
-            random_fear = random.randint(1,2)
+            random_fear = random.randint(1,3)
             if self.hunger <= 80:
                 self.behavior = Behavior.HUNGRY
             elif random_fear == 1:
                 self.behavior = Behavior.WANDER
-            elif random_fear == 2:
+            elif random_fear == 2 or random_fear == 3:
                 self.behavior = Behavior.IDLE
 
 
@@ -136,33 +136,11 @@ class Deer:
             self.wander_start_time = pygame.time.get_ticks()
             self.random_direction = random.randint(1,4)
 
-        # we should add something (if hunger -> while wandering if ripe bush detected. switch to hunger behavior and eat)
         
-    """
-    game loop {
-        detects berry bushes near it
-        picks the closest one. (checks if it has berries. if suddenly doesnt (other deer or animal ate it) reroutes to next closest berry bush)
-        once near berry bush (call harvest) (berries drop.) (detect berries and then consume)
-        happy deer! :D
 
-        problem: deer movement. we need to figure out how to make deer move to bush smoothly
-        1. Start with no selected bush and an initial closest distance.
-        2. Examine the first bush.
-        3. Calculate its distance from the deer.
-        4. If it's closer than your current closest distance, make it the new closest bush.
-        5. Repeat for every bush.
-        6. Once the loop finishes, you have the closest eligible bush!
-    }
-    """
-    # we need to rewrite based off different foods not just berries
-    '''
-    Glitch 1: Berry outside of range freezes deer and locks the AI
-    Glitch 2: sometimes deer enters wandering randomly if berry is outside range
-    '''
-    # IMPORTANT: we need to add a check 
-    # If picked Berry is outside range then
+
     # Deer moves toward it
-    def search_for_food(self,world_gen,world,assets,food):
+    def search_for_food(self, world,assets,food):
         radius = (50)**2
         picked_bush = None
         picked_berry = None
@@ -197,16 +175,7 @@ class Deer:
                 # then we use movement based off offset difference to get to berry
                 picked_berry_offset_X = picked_berry.location[0] - self.location[0]
                 picked_berry_offset_Y = picked_berry.location[1] - self.location[1]
-                print(f"({picked_berry_offset_X}, {picked_berry_offset_Y})")
-                # add movement (maybe offset slowly goes to 0)
-                #(0 indicates movement should stop if x and y offset are 0)
-                """
-                right -> increase X
-                left -> decrease X
-                down -> increase Y
-                up -> decrease Y
-                offset (-40,-50) positiion(90, 100) 
-                """
+                
                 if picked_berry_offset_X > 5:
                     self.movement.move_right()
                 if picked_berry_offset_X < -5:
@@ -222,13 +191,13 @@ class Deer:
         if (len(food_list) == 0):
                 
             closest_distance = float("inf")
-            for i in range(len(world_gen.berry_bushs)):
+            for i in range(len(world.berry_bushs)):
                 print("Searching Bush!")
-                distance = (world_gen.berry_bushs[i].location[0] - self.location[0])**2 + (world_gen.berry_bushs[i].location[1] - self.location[1])**2
-                if (distance < radius and world_gen.berry_bushs[i].fruit_ready):
+                distance = (world.berry_bushs[i].location[0] - self.location[0])**2 + (world.berry_bushs[i].location[1] - self.location[1])**2
+                if (distance < radius and world.berry_bushs[i].fruit_ready):
                     if (distance < closest_distance):
                         closest_distance = distance
-                        picked_bush = world_gen.berry_bushs[i]
+                        picked_bush = world.berry_bushs[i]
 
             if picked_bush != None:
                 picked_bush.harvest_bush(world,assets)

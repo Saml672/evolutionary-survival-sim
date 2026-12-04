@@ -1,10 +1,12 @@
 
 # from src.entities.objects.berry_bush import BerryBush
 world_offset = [0,0]
-def draw_landmass(pygame,screen,world):
-        world_offset[0] = (world.half_width - 300) - world.camera[0]
-        world_offset[1] = (world.half_height - 300) - world.camera[1]
-        pygame.draw.rect(screen, "green", (world_offset[0] ,world_offset[1],600,600))
+def draw_landmass(pygame,surface,world,landmass):
+        # world_offset[0] = (world.half_width - 300) - world.camera[0]
+        # world_offset[1] = (world.half_height - 300) - world.camera[1]
+        world_offset[0] = landmass.location[0] - world.camera[0]
+        world_offset[1] = landmass.location[1] - world.camera[1]
+        pygame.draw.rect(surface,landmass.color,(world_offset[0],world_offset[1],landmass.width,landmass.height))
 
 def draw_objects(obj, screen,world):
     # have to fix trees not drawing here

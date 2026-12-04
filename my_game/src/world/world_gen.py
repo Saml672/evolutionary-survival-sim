@@ -2,7 +2,7 @@ import random
 import math
 from src.entities.objects.tree import Tree
 from src.entities.objects.berry_bush import BerryBush
-
+from src.world.land_mass import Land_Mass
 """
 trees = []
 berry_bushs = []
@@ -15,13 +15,14 @@ class World_Gen:
     def __init__(self, assets):
         self.assets = assets
         # self.trees = []
-        self.berry_bushs = []
-        self.flora = []
+        # self.berry_bushs = []
+        # self.flora = []
+        # self.landmasses = []
 
 
 
 
-    def generate_flora(self, flora_x,flora_y,assets):
+    def generate_flora(self, flora_x,flora_y,world,assets):
         """
         We need to add a random pool next. so bushes, rocks, etc can generate
         with the trees!
@@ -36,13 +37,13 @@ class World_Gen:
             tree_shrub = Tree(flora_x,flora_y, 50, assets)
             grid[0][0] = tree_shrub
             # self.trees.append(tree_shrub)
-            self.flora.append(tree_shrub)
+            world.flora.append(tree_shrub)
             
         elif (random_flora == 2):
             berry_bush_shrub = BerryBush(flora_x, flora_y, 20, assets)
             grid[0][0] = berry_bush_shrub
-            self.berry_bushs.append(berry_bush_shrub)
-            self.flora.append(berry_bush_shrub)
+            world.berry_bushs.append(berry_bush_shrub)
+            world.flora.append(berry_bush_shrub)
 
 
         
@@ -54,24 +55,24 @@ class World_Gen:
                 object_x = flora_x + random.randint(-250,250)
                 object_y = flora_y + random.randint(-250,250)
                 counter = 0
-                for k in range(len(self.flora)):
+                for k in range(len(world.flora)):
                     
-                    distance = math.sqrt((object_x - self.flora[k].location[0])**2 + (object_y - self.flora[k].location[1])**2)
-                    if (distance > self.flora[k].radius):
+                    distance = math.sqrt((object_x - world.flora[k].location[0])**2 + (object_y - world.flora[k].location[1])**2)
+                    if (distance > world.flora[k].radius):
                         counter += 1
-                        if (counter == len(self.flora)):
+                        if (counter == len(world.flora)):
                             random_flora = random.randint(1 , 2)
                             if (random_flora == 1):
                                 tree_shrub = Tree(object_x,object_y, 50, assets)
                                 grid[i][j] = tree_shrub
                                 # self.trees.append(tree_shrub)
-                                self.flora.append(tree_shrub)
+                                world.flora.append(tree_shrub)
                                 
                             elif (random_flora == 2):
                                 berry_bush_shrub = BerryBush(object_x, object_y, 20, assets)
                                 grid[i][j] = berry_bush_shrub
-                                self.berry_bushs.append(berry_bush_shrub)
-                                self.flora.append(berry_bush_shrub)
+                                world.berry_bushs.append(berry_bush_shrub)
+                                world.flora.append(berry_bush_shrub)
                                 
                     
                             
@@ -82,6 +83,9 @@ class World_Gen:
         pass
 
 
+    def generate_landmass(self,world, landmass, *landmass_arguments):
+        land_mass = landmass(*landmass_arguments)
+        world.landmasses.append(land_mass)
 
 
 

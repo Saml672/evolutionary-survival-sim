@@ -22,8 +22,11 @@ asset_manage = Asset_Manager()
 world_generation = World_Gen(asset_manage)
 
 
+
+# now we need to make flora tied to land_mass instead of world. then attach camera to them
+land_mass = Land_Mass("green",200,200,600,600)
 asset_manage.load_assets()
-world_generation.generate_flora(world_object.half_width,world_object.half_height,world_object, asset_manage)
+world_generation.generate_flora(land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 
 
 # Tree(350,350,50,asset_manage)
@@ -31,10 +34,9 @@ world_generation.generate_flora(world_object.half_width,world_object.half_height
 pygame.display.set_caption('Simulation')
 # resize images
 #img_large = pygame.transform.scale(img, (200, 200))
-deer_temp = Deer(world_object.half_width,world_object.half_height,asset_manage)
+deer_temp = Deer(land_mass.location_center[0],land_mass.location_center[1],asset_manage)
 
-# now we need to make flora tied to land_mass instead of world. then attach camera to them
-land_mass = Land_Mass("green",0,0,600,600)
+
 
 while running:
 

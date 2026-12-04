@@ -7,6 +7,7 @@ class Land_Mass:
         self.location = (x,y)
         self.width = width
         self.height = height
+        self.location_center = (x + width / 2, y + height / 2)
 
 
     

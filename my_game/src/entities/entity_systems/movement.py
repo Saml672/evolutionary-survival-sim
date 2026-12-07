@@ -1,18 +1,15 @@
 
-
+import pygame
 class Movement:
     def __init__(self,location, speed):
         self.location = location
         self.speed = speed
 
-    def move_up(self):
-        self.location[1] -= self.speed
+    def vector_movement(self, x, y):
+        pos = pygame.Vector2(x,y)
+        self.location += pos * self.speed
 
-    def move_down(self):
-        self.location[1] += self.speed
-
-    def move_left(self):
-        self.location[0] -= self.speed
-
-    def move_right(self):
-        self.location[0] += self.speed
+    def proposed_vector_movement(self, x, y):
+        pos = pygame.Vector2(x,y)
+        proposed_pos = self.location + pos * self.speed
+        return proposed_pos

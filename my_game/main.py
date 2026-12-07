@@ -24,17 +24,18 @@ world_generation = World_Gen(asset_manage)
 
 
 # now we need to make flora tied to land_mass instead of world. then attach camera to them
-land_mass = Land_Mass("green",200,200,600,600)
+# land_mass = Land_Mass("green",200,200,600,600)
+land_mass = world_generation.generate_landmass(world_object, Land_Mass,"green",200,200,600,600)
 asset_manage.load_assets()
 world_generation.generate_flora(land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 
-
+print(f"Land masses: {world_object.landmasses}")
 # Tree(350,350,50,asset_manage)
 # name window
 pygame.display.set_caption('Simulation')
 # resize images
 #img_large = pygame.transform.scale(img, (200, 200))
-deer_temp = Deer(land_mass.location_center[0],land_mass.location_center[1],asset_manage)
+deer_temp = Deer(land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 
 
 
@@ -67,12 +68,12 @@ while running:
     
     # this was for a test delete it
   
-    deer_temp.update(world_object,asset_manage,Berry)
-    deer_tempX = deer_temp.location[0] - world_object.camera[0]
-    deer_tempY = deer_temp.location[1] - world_object.camera[1]
-    deer_temp_tuple = (deer_tempX + deer_temp.image.get_width() / 2,
-    deer_tempY + deer_temp.image.get_height() / 2)
-    pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,50,2)
+    deer_temp.update(world_object,asset_manage,Berry, screen)
+    # deer_tempX = deer_temp.location[0] - world_object.camera[0]
+    # deer_tempY = deer_temp.location[1] - world_object.camera[1]
+    # deer_temp_tuple = (deer_tempX + deer_temp.image.get_width() / 2,
+    # deer_tempY + deer_temp.image.get_height() / 2)
+    # pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,50,2)
     renderer.draw_objects(deer_temp,screen,world_object)
 
 

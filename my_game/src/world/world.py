@@ -15,6 +15,7 @@ class World:
         self.flora = []
         self.landmasses = []
 
+
     def mouse_position(self):
         self.mouse_pos_x, self.mouse_pos_y = pygame.mouse.get_pos()
         return self.mouse_pos_x,self.mouse_pos_y
@@ -52,6 +53,19 @@ class World:
                 target_list.append(self.objects[i])
 
         return target_list
+
+    # this detects whatever you put into it if its on land or not.
+    def is_on_land(self,entity_X, entity_Y):
+        # detect each landmass in their list
+        # if statement to check range involving x,y,width,height
+        #return a bool value if on land or false if off land
+        for land in self.landmasses:
+            if land.location[0] <= entity_X <= land.location[0] + land.width:
+                if land.location[1] <= entity_Y <= land.location[1] + land.height:
+                    return True
+
+        return False
+
 
 
 

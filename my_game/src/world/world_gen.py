@@ -83,9 +83,11 @@ class World_Gen:
         pass
 
 
-    def generate_landmass(self,world, landmass, *landmass_arguments):
-        land_mass = landmass(*landmass_arguments)
+    def generate_landmass(self,world, land_mass, *landmass_arguments):
+        land_mass = Land_Mass(*landmass_arguments)
         world.landmasses.append(land_mass)
+        return land_mass
+        
 
 
 

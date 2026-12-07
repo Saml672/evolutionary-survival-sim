@@ -2,7 +2,6 @@ import pygame
 from src.entities.entity_systems.movement import Movement
 from enum import Enum
 import random
-import math
 from src.animation.animation_system import Animation_System
 import src.entities.entity_systems.consumption as consumption
 # from src.entities.items.berry import Berry
@@ -29,8 +28,8 @@ class Behavior(Enum):
 
 
 class Deer:
-    def __init__(self, x,y, assets):
-        self.location = [x,y]
+    def __init__(self, x,y, world, assets):
+        self.location = pygame.Vector2(x,y)
         self.size = 50
         self.animation_system = Animation_System(assets.deer)
         self.animations = {
@@ -47,7 +46,7 @@ class Deer:
         self.hunger_start_time = pygame.time.get_ticks()
         self.hunger_duration = 10000
         self.state_start_time = pygame.time.get_ticks()
-        self.state_duration = 5000
+        self.state_duration = 2000
         self.wander_start_time = pygame.time.get_ticks()
         self.wander_duration = 5000
         self.behavior = Behavior.IDLE
@@ -55,7 +54,10 @@ class Deer:
         self.consumption_duration = 1000
         self.movement = Movement(self.location,self.speed)
         self.random_direction = random.randint(1,4)
+        self.is_on_land = world.is_on_land(self.location[0],self.location[1])
         # print("Created animation system:", id(self.animation_system))
+        print(f"Detection for land?: {self.is_on_land}")
+
 
     """
     Priority: 
@@ -68,16 +70,22 @@ class Deer:
     QUESTION: SHOULD IDLE HAVE PRORITY OVER HUNGRY?
     if behavior == HUNGRY
     """
-    def update(self,world,assets,food):
+    def update(self,world,assets,food,screen):
         self.hunger_state()
         self.evaluate_behavior()
+        deer_tempX = self.location[0] - world.camera[0]
+        deer_tempY = self.location[1] - world.camera[1]
+        deer_temp_tuple = (deer_tempX + self.image.get_width() / 2,
+        deer_tempY + self.image.get_height() / 2)
+        pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,50,2)
 
-        print(f"State: {self.behavior}")
-        print(f"Hunger: {self.hunger}")
+        
+        # print(f"State: {self.behavior}")
+        # print(f"Hunger: {self.hunger}")
         if self.behavior == Behavior.HUNGRY:
             self.search_for_food(world,assets,food)
         elif self.behavior == Behavior.WANDER:
-            self.wandering()
+            self.wandering(world)
             self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
             self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))          
         elif self.behavior == Behavior.IDLE:
@@ -121,16 +129,28 @@ class Deer:
             
 
 
-    def wandering(self):
+    def wandering(self,world):
         current_time = pygame.time.get_ticks()
         if self.random_direction == 1:
-            self.movement.move_up()
+            # UP
+            proposed_pos = self.movement.proposed_vector_movement(0,-1)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(0,-1)
         elif self.random_direction == 2:
-            self.movement.move_down()
+            # DOWN
+            proposed_pos = self.movement.proposed_vector_movement(0,1)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(0,1)
         elif self.random_direction == 3:
-            self.movement.move_left()
+            # LEFT
+            proposed_pos = self.movement.proposed_vector_movement(-1,0)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(-1,0)
         elif self.random_direction == 4:
-            self.movement.move_right()
+            # RIGHT
+            proposed_pos = self.movement.proposed_vector_movement(1,0)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(1,0)
 
         if current_time - self.wander_start_time >= self.wander_duration:
             self.wander_start_time = pygame.time.get_ticks()
@@ -157,14 +177,14 @@ class Deer:
             if (distance < closest_distance):
                 closest_distance = distance
                 picked_berry = food_list[i]
-                print("Selected Berry")
+                # print("Selected Berry")
 
 
         if (picked_berry != None):
             consumption_current_time = pygame.time.get_ticks()
             if (consumption_current_time - self.consumption_start_time >= self.consumption_duration) and closest_distance < radius:
                 consumption.consume(picked_berry,self)
-                print("Consumed Berry!")
+                # print("Consumed Berry!")
                 world.objects.remove(picked_berry)
                 picked_berry = None
                 self.consumption_start_time = pygame.time.get_ticks()
@@ -177,13 +197,25 @@ class Deer:
                 picked_berry_offset_Y = picked_berry.location[1] - self.location[1]
                 
                 if picked_berry_offset_X > 5:
-                    self.movement.move_right()
+                    # RIGHT
+                    proposed_pos = self.movement.proposed_vector_movement(1,0)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(1,0)
                 if picked_berry_offset_X < -5:
-                    self.movement.move_left()
+                    # LEFT
+                    proposed_pos = self.movement.proposed_vector_movement(-1,0)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(-1,0)
                 if picked_berry_offset_Y > 5:
-                    self.movement.move_down()
+                    # DOWN
+                    proposed_pos = self.movement.proposed_vector_movement(0,1)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(0,1)
                 if picked_berry_offset_Y < -5:
-                    self.movement.move_up()
+                    # UP
+                    proposed_pos = self.movement.proposed_vector_movement(0,-1)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(0,-1)
                 # I have to add a consume condition here
 
 
@@ -192,7 +224,7 @@ class Deer:
                 
             closest_distance = float("inf")
             for i in range(len(world.berry_bushs)):
-                print("Searching Bush!")
+                # print("Searching Bush!")
                 distance = (world.berry_bushs[i].location[0] - self.location[0])**2 + (world.berry_bushs[i].location[1] - self.location[1])**2
                 if (distance < radius and world.berry_bushs[i].fruit_ready):
                     if (distance < closest_distance):

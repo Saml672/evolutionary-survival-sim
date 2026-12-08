@@ -73,8 +73,8 @@ class Deer:
     def update(self,world,assets,food,screen):
         self.hunger_state()
         self.evaluate_behavior()
-        deer_tempX = self.location[0] - world.camera[0]
-        deer_tempY = self.location[1] - world.camera[1]
+        deer_tempX = self.location[0] - world.camera.x
+        deer_tempY = self.location[1] - world.camera.y
         deer_temp_tuple = (deer_tempX + self.image.get_width() / 2,
         deer_tempY + self.image.get_height() / 2)
         pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,50,2)

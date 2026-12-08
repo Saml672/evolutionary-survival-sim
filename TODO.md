@@ -5,9 +5,12 @@ FEATURES TO ADD:
     
     (FEATURES)
     - Wood can be used to make starter weapons and tools
-    - add deer (they eat berries) / (simple lifecycle)
     (UI)
     - Add a Inventory for each human (so they can carry and craft stuff)
+    - Add camera zoom in and out feature
+    (FIXES)
+    - account for deer sprite dimensions when checking land boundaries
+
 
 GIT COMMANDS:
 # Check which files you changed

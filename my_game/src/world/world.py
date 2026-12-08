@@ -1,6 +1,8 @@
 import pygame
+from src.world.camera import Camera
 class World:
-    camera = [0,0]
+    camera = Camera(0,0,0.5) # x, y, Camera Zoom
+    # camera = [0,0,1.0]
     width = 1280
     height = 720
     half_width = width / 2
@@ -26,17 +28,20 @@ class World:
             
         # error we need camera class probably due to scope
 
-            offsetX = self.mouse_current_pos[0] - self.mouse_new_pos[0]
-            offsetY = self.mouse_current_pos[1] - self.mouse_new_pos[1]
+            offsetX = (self.mouse_current_pos[0] - self.mouse_new_pos[0])
+            offsetY = (self.mouse_current_pos[1] - self.mouse_new_pos[1])
 
-            self.camera[0] = self.camera[0] + offsetX
-            self.camera[1] = self.camera[1] + offsetY
+            self.camera.x = (self.camera.x + offsetX)
+            self.camera.y = (self.camera.y + offsetY)
             # self.mouse_current_pos = (self.mouse_current_pos[0],self.mouse_current_pos[1])
             self.mouse_new_pos = self.mouse_current_pos
             
             # print(f"Offset X: {offsetX}, Offset Y: {offsetY}")
             # print(f"Camera: X: {self.camera[0]}, Camera Y: {self.camera[1]}")
         
+
+
+
     def spawn_objects(self, obj, *obj_arguments):
         new_object = obj(*obj_arguments)
         # print(self.objects)

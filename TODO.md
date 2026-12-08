@@ -7,9 +7,9 @@ FEATURES TO ADD:
     - Wood can be used to make starter weapons and tools
     (UI)
     - Add a Inventory for each human (so they can carry and craft stuff)
-    - Add camera zoom in and out feature
     (FIXES)
     - account for deer sprite dimensions when checking land boundaries
+    - while zoomed in or out objects shift a bit delayed (annoying needs fixing)
 
 
 GIT COMMANDS:

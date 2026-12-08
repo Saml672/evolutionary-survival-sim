@@ -25,7 +25,7 @@ world_generation = World_Gen(asset_manage)
 
 # now we need to make flora tied to land_mass instead of world. then attach camera to them
 # land_mass = Land_Mass("green",200,200,600,600)
-land_mass = world_generation.generate_landmass(world_object, Land_Mass,"green",200,200,600,600)
+land_mass = world_generation.generate_landmass(world_object, Land_Mass,"green",200,200,1000,1000)
 asset_manage.load_assets()
 world_generation.generate_flora(land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 

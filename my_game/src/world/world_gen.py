@@ -2,7 +2,9 @@ import random
 import math
 from src.entities.objects.tree import Tree
 from src.entities.objects.berry_bush import BerryBush
+from src.entities.objects.rock import Rock
 from src.world.land_mass import Land_Mass
+
 """
 trees = []
 berry_bushs = []
@@ -28,11 +30,11 @@ class World_Gen:
         with the trees!
         """
 
-        grid = [[None for j in range (10)] for i in range(10)]
+        grid = [[None for j in range (20)] for i in range(20)]
         
         
         # print(vars(grid[0][0]))
-        random_flora = random.randint(1,2)
+        random_flora = random.randint(1,3)
         if (random_flora == 1):
             tree_shrub = Tree(flora_x,flora_y, 50, assets)
             grid[0][0] = tree_shrub
@@ -44,16 +46,18 @@ class World_Gen:
             grid[0][0] = berry_bush_shrub
             world.berry_bushs.append(berry_bush_shrub)
             world.flora.append(berry_bush_shrub)
+        elif (random_flora == 3):
+            rock_object = Rock(flora_x,flora_y, 30, assets)
 
 
         
         
         
-        for i in range(10):
-            for j in range(10):
+        for i in range(20):
+            for j in range(20):
                     
-                object_x = flora_x + random.randint(-250,250)
-                object_y = flora_y + random.randint(-250,250)
+                object_x = flora_x + random.randint(-400,400)
+                object_y = flora_y + random.randint(-400,400)
                 counter = 0
                 for k in range(len(world.flora)):
                     
@@ -61,7 +65,7 @@ class World_Gen:
                     if (distance > world.flora[k].radius):
                         counter += 1
                         if (counter == len(world.flora)):
-                            random_flora = random.randint(1 , 2)
+                            random_flora = random.randint(1,3)
                             if (random_flora == 1):
                                 tree_shrub = Tree(object_x,object_y, 50, assets)
                                 grid[i][j] = tree_shrub
@@ -73,6 +77,10 @@ class World_Gen:
                                 grid[i][j] = berry_bush_shrub
                                 world.berry_bushs.append(berry_bush_shrub)
                                 world.flora.append(berry_bush_shrub)
+                            elif (random_flora == 3):
+                                rock_object = Rock(object_x,object_y,30,assets)
+                                grid[i][j] = rock_object
+                                world.flora.append(rock_object)
                                 
                     
                             

@@ -3,6 +3,7 @@ from src.world.camera import Camera
 class World:
 
     # camera = [0,0,1.0]
+    # res options -> 1920x1080,1600x900,1280x720,
     width = 1280
     height = 720
     half_width = width / 2

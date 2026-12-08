@@ -1,7 +1,7 @@
 import pygame
 from src.world.camera import Camera
 class World:
-    camera = Camera(0,0,0.5) # x, y, Camera Zoom
+
     # camera = [0,0,1.0]
     width = 1280
     height = 720
@@ -10,6 +10,7 @@ class World:
     def __init__(self):
         self.WORLD_WIDTH = 5000
         self.WORLD_HEIGHT = 5000
+        self.camera = Camera(0,0,1) # x, y, Camera Zoom (default 1)
         self.mouse_current_pos = (0,0)
         self.mouse_new_pos = (0,0)
         self.objects = []
@@ -40,7 +41,15 @@ class World:
             # print(f"Camera: X: {self.camera[0]}, Camera Y: {self.camera[1]}")
         
 
-
+    def zoom_in_camera(self,zoom_scale):
+        self.camera.zoom += zoom_scale
+        if (self.camera.zoom >= 8):
+            self.camera.zoom = 8
+    def zoom_out_camera(self, zoom_scale):
+        self.camera.zoom -= zoom_scale
+        if (self.camera.zoom <= 0.1):
+            self.camera.zoom = 0.1
+        
 
     def spawn_objects(self, obj, *obj_arguments):
         new_object = obj(*obj_arguments)

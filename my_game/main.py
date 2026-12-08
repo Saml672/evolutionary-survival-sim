@@ -4,7 +4,7 @@ from src.world.world_gen import World_Gen
 import src.rendering.renderer as renderer
 from src.world.world import World
 import src.core.controls as controls
-import src.debugging.debug_tools as debug_tools
+from src.debugging.debug_tools import Debug_Tools
 from src.entities.items.berry import Berry
 from src.entities.animals.deer import Deer
 from src.world.land_mass import Land_Mass
@@ -21,7 +21,7 @@ clock = pygame.time.Clock()
 running = True
 asset_manage = Asset_Manager()
 world_generation = World_Gen(asset_manage)
-
+debug_tools = Debug_Tools()
 
 
 # now we need to make flora tied to land_mass instead of world. then attach camera to them
@@ -44,7 +44,7 @@ while running:
 
 
 
-    running = controls.game_controls(world_object,asset_manage)
+    running = controls.game_controls(world_object,asset_manage,debug_tools)
     # fill the screen with a color to erase last frame
     screen.fill("cyan")
 
@@ -79,7 +79,8 @@ while running:
 
 
     #displays fps
-    screen.blit(debug_tools.fps_counter(clock), (10,0))
+    if (debug_tools.fps_on):
+        screen.blit(debug_tools.fps_counter(clock), (10,0))
     
     # screen.blit(asset_manage.img_small,(350,350))
 

@@ -10,6 +10,7 @@ FEATURES TO ADD:
     (FIXES)
     - account for deer sprite dimensions when checking land boundaries
     - while zoomed in or out objects shift a bit delayed (annoying needs fixing)
+    - fix debug_tools.spawn_at_mouse (objects don't spawn on mouse positon.) (most likely a problem with camera and zoom)
 
 
 GIT COMMANDS:

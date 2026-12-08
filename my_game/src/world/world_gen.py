@@ -48,6 +48,7 @@ class World_Gen:
             world.flora.append(berry_bush_shrub)
         elif (random_flora == 3):
             rock_object = Rock(flora_x,flora_y, 30, assets)
+            world.flora.append(rock_object)
 
 
         

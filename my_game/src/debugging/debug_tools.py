@@ -1,5 +1,5 @@
 from src.entities.items.berry import Berry
-
+import pygame
 
 debug_objects = {
     "berry": Berry,
@@ -7,8 +7,14 @@ debug_objects = {
 def spawn_at_mouse(mouse_position,spawn_objects,obj,*obj_arguments):
 
     mos_pos = mouse_position()
-    print(mos_pos)
+    # print(mos_pos)
     x,y = mos_pos
     obj_item = spawn_objects(obj,x,y,*obj_arguments)
+
+def fps_counter(clock):
+    font = pygame.font.SysFont("Arial", 25)
+    fps = str(int(clock.get_fps()))
+    fps_text = font.render(fps,1,pygame.Color("black"))
+    return fps_text
 
     

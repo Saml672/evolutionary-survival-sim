@@ -56,7 +56,7 @@ class Deer:
         self.random_direction = random.randint(1,4)
         self.is_on_land = world.is_on_land(self.location[0],self.location[1])
         # print("Created animation system:", id(self.animation_system))
-        print(f"Detection for land?: {self.is_on_land}")
+        # print(f"Detection for land?: {self.is_on_land}")
 
 
     """

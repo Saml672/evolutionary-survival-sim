@@ -19,7 +19,7 @@ def game_controls(world,assets):
             if event.key == pygame.K_x:
                 debug_tools.spawn_at_mouse(world.mouse_position,world.spawn_objects,debug_tools.debug_objects["berry"], 50,assets)
             if event.key == pygame.K_o:
-                world.zoom_in_camera(.5)
+                world.zoom_in_camera(.4)
             if event.key == pygame.K_p:
                 world.zoom_out_camera(.2)
                 

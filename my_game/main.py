@@ -4,6 +4,7 @@ from src.world.world_gen import World_Gen
 import src.rendering.renderer as renderer
 from src.world.world import World
 import src.core.controls as controls
+import src.debugging.debug_tools as debug_tools
 from src.entities.items.berry import Berry
 from src.entities.animals.deer import Deer
 from src.world.land_mass import Land_Mass
@@ -51,6 +52,7 @@ while running:
 
     # the -150 is a offset to center landmass.
     renderer.draw_landmass(pygame,screen, world_object,land_mass)
+
     # pygame.draw.rect(screen, "green", ((world_object.half_width - 300) ,(world_object.half_height - 300),600,600))
 
 
@@ -65,7 +67,6 @@ while running:
         renderer.draw_objects(object,screen,world_object)
 
 
-    
     # this was for a test delete it
   
     deer_temp.update(world_object,asset_manage,Berry, screen)
@@ -77,6 +78,8 @@ while running:
     renderer.draw_objects(deer_temp,screen,world_object)
 
 
+    #displays fps
+    screen.blit(debug_tools.fps_counter(clock), (10,0))
     
     # screen.blit(asset_manage.img_small,(350,350))
 

@@ -30,7 +30,7 @@ land_mass = world_generation.generate_landmass(world_object, Land_Mass,"green",2
 asset_manage.load_assets()
 world_generation.generate_flora(land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 
-print(f"Land masses: {world_object.landmasses}")
+
 # Tree(350,350,50,asset_manage)
 # name window
 pygame.display.set_caption('Simulation')
@@ -82,9 +82,7 @@ while running:
     if (debug_tools.fps_on):
         screen.blit(debug_tools.fps_counter(clock), (10,0))
     
-    # screen.blit(asset_manage.img_small,(350,350))
 
-    # flip() the display to put your work on screen
     # world.mouse_position()
     world_object.move_camera()
     pygame.display.flip()

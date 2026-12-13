@@ -16,10 +16,7 @@ reason: because berry items dont need to generate on world load. but after some 
 class World_Gen:
     def __init__(self, assets):
         self.assets = assets
-        # self.trees = []
-        # self.berry_bushs = []
-        # self.flora = []
-        # self.landmasses = []
+
 
 
 

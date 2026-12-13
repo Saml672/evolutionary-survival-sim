@@ -13,6 +13,8 @@ class Animal:
         self.animation_system = Animation_System(assets)
         self.size = size
 
+    def search_for_food():
+        pass
 """
 Everything every animal needs to do:
 eat,drink water, movement, reproduce, baby/adult form, aging, energy(resting after actions),

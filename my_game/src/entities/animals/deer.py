@@ -35,7 +35,11 @@ class Deer(Animal):
                          hunger=60)
         self.animations = {
             "walking" : self.animation_system.spritesheet_extraction(0,0,32,32,4),
-            "idle" : self.animation_system.spritesheet_extraction(0,32,32,32,3)
+            "idle" : self.animation_system.spritesheet_extraction(0,32,32,32,3),
+            "death" : self.animation_system.spritesheet_extraction(0,64,32,32,6),
+            "idle_panic": self.animation_system.spritesheet_extraction(0,96,32,32,3),
+            "panic_run": self.animation_system.spritesheet_extraction(0,128,32,32,4),
+            "eating" : self.animation_system.spritesheet_extraction(0,160,32,32,6)
         }
         self.image_frame = self.animations["idle"][0]
         self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))
@@ -58,7 +62,7 @@ class Deer(Animal):
 
 
 
-    def update(self,world,assets,food,screen):
+    def update(self,world,assets,food):
         self.hunger_state()
         self.evaluate_behavior()
         # deer_tempX = self.location[0] - world.camera.x
@@ -159,9 +163,7 @@ class Deer(Animal):
         radius = (50)**2
         picked_bush = None
         picked_berry = None
-        # if theirs berries
-        # deer should detect closest and eat it and then
-        #search again and eat until theirs none
+
         closest_distance = float("inf")
         food_list = world.object_search(food)
         # print(food_list)

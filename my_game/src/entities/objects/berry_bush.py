@@ -7,6 +7,7 @@ class BerryBush:
         self.size = size
         self.ripe = assets.berry_bush_ripe
         self.unripe = assets.berry_bush_unripe
+        # self.berry_asset = assets
         self.fruit_ready = True
         self.berry_quantity = random.randint(1,3)
         self.image = pygame.transform.scale(self.fruit_state, (size, size))

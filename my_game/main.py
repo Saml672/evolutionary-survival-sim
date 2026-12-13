@@ -69,7 +69,7 @@ while running:
 
     # this was for a test delete it
   
-    deer_temp.update(world_object,asset_manage,Berry, screen)
+    deer_temp.update(world_object,asset_manage,Berry)
     # deer_tempX = deer_temp.location[0] - world_object.camera[0]
     # deer_tempY = deer_temp.location[1] - world_object.camera[1]
     # deer_temp_tuple = (deer_tempX + deer_temp.image.get_width() / 2,

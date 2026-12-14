@@ -15,6 +15,9 @@ class Animal:
 
     def search_for_food():
         pass
+
+    def wandering():
+        pass
 """
 Everything every animal needs to do:
 eat,drink water, movement, reproduce, baby/adult form, aging, energy(resting after actions),

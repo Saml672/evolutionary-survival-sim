@@ -1,11 +1,12 @@
 import pygame
 from src.entities.entity_systems.movement import Movement
-from enum import Enum
+from src.entities.animals.animal import Behavior
 import random
 # from src.animation.animation_system import Animation_System
 import src.entities.entity_systems.consumption as consumption
 from src.entities.animals.animal import Animal
 from src.core.timer import Timer
+
 # from src.entities.items.berry import Berry
 """
 What should the deer do in this simulation?
@@ -23,10 +24,7 @@ if its hunger gets to 80% or below it starts searching for berry bushes in a rad
 once it detects a bush. it picks it. (if multiple it just picks the closest)
 eats it (wanders around again)
 """
-class Behavior(Enum):
-    IDLE = 1
-    WANDER = 2
-    HUNGRY = 3
+
 
 
 class Deer(Animal):
@@ -43,16 +41,8 @@ class Deer(Animal):
         }
         self.image_frame = self.animations["idle"][0]
         self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))
-        # test timer class on this
-        self.hunger_timer = Timer(10000)
-        self.state_timer = Timer(2000)
-        self.wander_timer = Timer(5000)
-
-        self.behavior = Behavior.IDLE
-        self.comsumption_timer = Timer(1000)
-        self.movement = Movement(self.location,self.speed)
-        self.random_direction = random.randint(1,4)
         self.is_on_land = world.is_on_land(self.location[0],self.location[1])
+
         # print(f"Detection for land?: {self.is_on_land}")
         # print(f"hunger: {self.hunger}")
         # print(f"health: {self.health}")
@@ -87,27 +77,6 @@ class Deer(Animal):
 
 
         
-            
-
-
-    # old method for hunger state (delete after)
-    # def hunger_state(self):
-    #     current_time = pygame.time.get_ticks()
-    #     if current_time - self.hunger_start_time >= self.hunger_duration:
-    #         self.hunger -= 2
-    #         self.hunger_start_time = pygame.time.get_ticks()
-    #         if self.hunger <= 0:
-    #             self.hunger = 0
-    #             self.health -= 2
-
-    def hunger_state(self):
-
-        if self.hunger_timer.current_time - self.hunger_timer.start_timer >= self.hunger_timer.timer_duration:
-            self.hunger -= 2
-            self.hunger_timer.start_timer = pygame.time.get_ticks()
-            if self.hunger <= 0:
-                self.hunger = 0
-                self.health -= 2
 
     def evaluate_behavior(self):
         # look into this (glitches and we need to fix priority)
@@ -126,36 +95,6 @@ class Deer(Animal):
 
             self.state_timer.start_timer = pygame.time.get_ticks()
             
-
-
-    def wandering(self,world):
-        self.wander_timer.current_time = pygame.time.get_ticks()
-        if self.random_direction == 1:
-            # UP
-            proposed_pos = self.movement.proposed_vector_movement(0,-1)
-            if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(0,-1)
-        elif self.random_direction == 2:
-            # DOWN
-            proposed_pos = self.movement.proposed_vector_movement(0,1)
-            if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(0,1)
-        elif self.random_direction == 3:
-            # LEFT
-            proposed_pos = self.movement.proposed_vector_movement(-1,0)
-            if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(-1,0)
-        elif self.random_direction == 4:
-            # RIGHT
-            proposed_pos = self.movement.proposed_vector_movement(1,0)
-            if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(1,0)
-
-        if self.wander_timer.current_time - self.wander_timer.start_timer >= self.wander_timer.timer_duration:
-            self.wander_timer.start_timer = pygame.time.get_ticks()
-            self.random_direction = random.randint(1,4)
-
-        
 
 
     # Deer moves toward it

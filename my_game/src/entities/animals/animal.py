@@ -1,6 +1,16 @@
+from abc import ABC, abstractmethod
 import pygame
+import random
 from src.animation.animation_system import Animation_System
-class Animal:
+from src.core.timer import Timer
+from enum import Enum
+from src.entities.entity_systems.movement import Movement
+class Behavior(Enum):
+    IDLE = 1
+    WANDER = 2
+    HUNGRY = 3
+
+class Animal(ABC):
     def __init__(self, x, y, assets, size=50,speed=1,
                  health=100,max_health=100, 
                  hunger=100,max_hunger=100):
@@ -12,12 +22,66 @@ class Animal:
         self.max_hunger = max_hunger 
         self.animation_system = Animation_System(assets)
         self.size = size
+        self.movement = Movement(self.location,self.speed)
+        self.random_direction = random.randint(1,4)
+        self.wander_timer = Timer(5000)
+        self.hunger_timer = Timer(10000)
+        self.state_timer = Timer(2000)
+        self.comsumption_timer = Timer(1000)
+        self.behavior = Behavior.IDLE
 
+    @abstractmethod
+    def update(self):
+        pass
+
+    @abstractmethod
+    def evaluate_behavior(self):
+        pass
+
+    def hunger_state(self):
+
+        if self.hunger_timer.current_time - self.hunger_timer.start_timer >= self.hunger_timer.timer_duration:
+            self.hunger -= 2
+            self.hunger_timer.start_timer = pygame.time.get_ticks()
+            if self.hunger <= 0:
+                self.hunger = 0
+                self.health -= 2
+
+    @abstractmethod
     def search_for_food():
         pass
 
-    def wandering():
-        pass
+
+
+
+    def wandering(self,world):
+        self.wander_timer.current_time = pygame.time.get_ticks()
+        if self.random_direction == 1:
+            # UP
+            proposed_pos = self.movement.proposed_vector_movement(0,-1)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(0,-1)
+        elif self.random_direction == 2:
+            # DOWN
+            proposed_pos = self.movement.proposed_vector_movement(0,1)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(0,1)
+        elif self.random_direction == 3:
+            # LEFT
+            proposed_pos = self.movement.proposed_vector_movement(-1,0)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(-1,0)
+        elif self.random_direction == 4:
+            # RIGHT
+            proposed_pos = self.movement.proposed_vector_movement(1,0)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(1,0)
+
+        if self.wander_timer.current_time - self.wander_timer.start_timer >= self.wander_timer.timer_duration:
+            self.wander_timer.start_timer = pygame.time.get_ticks()
+            self.random_direction = random.randint(1,4)
+
+
 """
 Everything every animal needs to do:
 eat,drink water, movement, reproduce, baby/adult form, aging, energy(resting after actions),

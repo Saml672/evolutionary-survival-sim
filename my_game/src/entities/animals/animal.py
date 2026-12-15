@@ -30,6 +30,7 @@ class Animal(ABC):
         self.state_timer = Timer(2000)
         self.consumption_timer = Timer(1000)
         self.behavior = Behavior.IDLE
+        self.radius = (50)**2
 
     @abstractmethod
     def update(self):
@@ -40,13 +41,15 @@ class Animal(ABC):
         pass
 
     def hunger_state(self):
-
+        print("Hunger triggering")
+        self.hunger_timer.current_time = pygame.time.get_ticks()
         if self.hunger_timer.current_time - self.hunger_timer.start_timer >= self.hunger_timer.timer_duration:
             self.hunger -= 2
             self.hunger_timer.start_timer = pygame.time.get_ticks()
             if self.hunger <= 0:
                 self.hunger = 0
                 self.health -= 2
+                print("hunger loss happening!")
 
     @abstractmethod
     def search_for_food():

@@ -97,10 +97,9 @@ class Deer(Animal):
 
             self.state_timer.start_timer = pygame.time.get_ticks()
 
-            
+    # finds the closest berry           
     def search_for_berry(self,world,food):
-        # this finds the closest berry (first because some berries might be in the world)
-
+        self.picked_berry = None
 
         # search for food cannot see closest_distance causing crash 
         self.closest_distance = float("inf")
@@ -114,12 +113,9 @@ class Deer(Animal):
                 self.picked_berry = self.food_list[i]
                 # print("Selected Berry")
         return self.picked_berry
-        
 
-    # Deer moves toward it
-    def search_for_food(self, world,assets,food):
-        self.picked_berry = self.search_for_berry(world,food)
-
+    # decides whether to eat it or move toward it
+    def picked_food(self,world):
         # this then determines if we picked a berry. then the deer can eat it or ignore
         if (self.picked_berry != None):
             self.consumption_timer.current_time = pygame.time.get_ticks()
@@ -157,7 +153,9 @@ class Deer(Animal):
                         self.movement.vector_movement(0,-1)
                 # I have to add a consume condition here
 
-
+    # looks for a bush when no berries are available 
+    def search_for_flora(self,world,assets):
+        self.picked_bush = None
         # if food_list is none. then go find a bush to harvest more berries from
         if (len(self.food_list) == 0):
                 
@@ -165,21 +163,30 @@ class Deer(Animal):
             for i in range(len(world.berry_bushs)):
                 # print("Searching Bush!")
                 self.distance = (world.berry_bushs[i].location[0] - self.location[0])**2 + (world.berry_bushs[i].location[1] - self.location[1])**2
-                if (self.distance < self.radius and world.berry_bushs[i].fruit_ready):
+                if (self.distance < self.search_radius and world.berry_bushs[i].fruit_ready):
                     if (self.distance < self.closest_distance):
                         self.closest_distance = self.distance
                         self.picked_bush = world.berry_bushs[i]
 
             if self.picked_bush != None:
-                print("Targetting berry bush")
+                # print("Targetting berry bush")
                 self.picked_bush.harvest_bush(world,assets)
                 self.picked_bush = None
             elif self.picked_bush == None:
-                print("NO BUSH IN SIGHT")
+                # print("NO BUSH IN SIGHT")
                 self.behavior = Behavior.WANDER
 
+    #  Coordinates the searching for food sequence
+    def search_for_food(self, world,assets,food):
+        self.picked_berry = self.search_for_berry(world,food)
+        self.picked_food(world)
+        self.search_for_flora(world,assets)
 
-            # FIX WANDERING LOGIC BROKEN!!!!!
+
+
+
+
+
 
 
 

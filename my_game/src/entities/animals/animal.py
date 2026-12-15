@@ -31,6 +31,7 @@ class Animal(ABC):
         self.consumption_timer = Timer(1000)
         self.behavior = Behavior.IDLE
         self.radius = (50)**2
+        self.search_radius = self.radius * 2 # used to make animals less stupid. (less wandering and targetting food better)
 
     @abstractmethod
     def update(self):

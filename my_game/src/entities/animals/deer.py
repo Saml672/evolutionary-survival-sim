@@ -79,7 +79,6 @@ class Deer(Animal):
         
 
     def evaluate_behavior(self):
-        # look into this (glitches and we need to fix priority)
 
         self.state_timer.current_time = pygame.time.get_ticks()
         if self.state_timer.current_time - self.state_timer.start_timer >= self.state_timer.timer_duration:
@@ -99,14 +98,14 @@ class Deer(Animal):
 
     # Deer moves toward it
     def search_for_food(self, world,assets,food):
+        # this finds the closest berry (first because some berries might be in the world)
         radius = (50)**2
         picked_bush = None
         picked_berry = None
 
         closest_distance = float("inf")
         food_list = world.object_search(food)
-        # print(food_list)
-        # print(f"Num of foodlist: {len(food_list)}")
+
         for i in range(len(food_list)):
             distance = (food_list[i].location[0] - self.location[0])**2 + (food_list[i].location[1] - self.location[1])**2
 
@@ -115,19 +114,17 @@ class Deer(Animal):
                 picked_berry = food_list[i]
                 # print("Selected Berry")
 
-
+        # this then determines if we picked a berry. then the deer can eat it or ignore
         if (picked_berry != None):
-            self.comsumption_timer.current_time = pygame.time.get_ticks()
-            if (self.comsumption_timer.current_time - self.comsumption_timer.start_timer >= self.comsumption_timer.timer_duration) and closest_distance < radius:
+            self.consumption_timer.current_time = pygame.time.get_ticks()
+            if (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and closest_distance <= radius:
                 consumption.consume(picked_berry,self)
                 # print("Consumed Berry!")
                 world.objects.remove(picked_berry)
                 picked_berry = None
-                self.comsumption_timer.start_timer = pygame.time.get_ticks()
-            elif (self.comsumption_timer.current_time - self.comsumption_timer.start_timer >= self.comsumption_timer.timer_duration) and closest_distance > radius:
-                # we need to grab the deers position
-                # then grab the picked berries position
-                # deer: (300,300) - (350,300) = (-50, 0)
+                self.consumption_timer.start_timer = pygame.time.get_ticks()
+            # if consumption timer is done and your closest distance is farther then radius (then find the berrys offset and move toward it)
+            elif (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and closest_distance > radius:
                 # then we use movement based off offset difference to get to berry
                 picked_berry_offset_X = picked_berry.location[0] - self.location[0]
                 picked_berry_offset_Y = picked_berry.location[1] - self.location[1]
@@ -155,7 +152,7 @@ class Deer(Animal):
                 # I have to add a consume condition here
 
 
-
+        # if food_list is none. then go find a bush to harvest more berries from
         if (len(food_list) == 0):
                 
             closest_distance = float("inf")

@@ -5,6 +5,7 @@ from src.animation.animation_system import Animation_System
 from src.core.timer import Timer
 from enum import Enum
 from src.entities.entity_systems.movement import Movement
+
 class Behavior(Enum):
     IDLE = 1
     WANDER = 2
@@ -27,7 +28,7 @@ class Animal(ABC):
         self.wander_timer = Timer(5000)
         self.hunger_timer = Timer(10000)
         self.state_timer = Timer(2000)
-        self.comsumption_timer = Timer(1000)
+        self.consumption_timer = Timer(1000)
         self.behavior = Behavior.IDLE
 
     @abstractmethod

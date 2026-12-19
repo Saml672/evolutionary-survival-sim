@@ -1,10 +1,9 @@
 import pygame
 from src.entities.animals.animal import Behavior
 import random
-# from src.animation.animation_system import Animation_System
 import src.entities.entity_systems.consumption as consumption
 from src.entities.animals.animal import Animal
-
+from src.entities.items.berry import Berry
 
 # from src.entities.items.berry import Berry
 """
@@ -29,7 +28,7 @@ eats it (wanders around again)
 class Deer(Animal):
     def __init__(self, x,y, world,assets):
         super().__init__(x,y, assets.deer,
-                         hunger=60)
+                         hunger=20)
         self.animations = {
             "walking" : self.animation_system.spritesheet_extraction(0,0,32,32,4),
             "idle" : self.animation_system.spritesheet_extraction(0,32,32,32,3),
@@ -46,6 +45,9 @@ class Deer(Animal):
         self.food_list = None
         self.closest_distance = float("inf")
         self.distance = 0
+        self.is_predator = False
+        self.diet = Berry
+        self.in_danger = False
         # print(f"Detection for land?: {self.is_on_land}")
         # print(f"hunger: {self.hunger}")
         # print(f"health: {self.health}")
@@ -54,21 +56,26 @@ class Deer(Animal):
 
 
 
-
-    def update(self,world,assets,food):
+    # Controls Deers brain (handles hunger, behavior, predator detection calling etc)
+    def species_behavior(self,world,assets,screen):
+        
         self.hunger_state()
         self.evaluate_behavior()
-        # deer_tempX = self.location[0] - world.camera.x
-        # deer_tempY = self.location[1] - world.camera.y
-        # deer_temp_tuple = (deer_tempX + self.image.get_width() / 2,
-        # deer_tempY + self.image.get_height() / 2)
-        # pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,50,2)
+        self.predator_around(world)
+        deer_tempX = self.location[0] - world.camera.x
+        deer_tempY = self.location[1] - world.camera.y
+        deer_temp_tuple = (deer_tempX + self.image.get_width() / 2,
+        deer_tempY + self.image.get_height() / 2)
+        pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,200,2)
 
         
         print(f"State: {self.behavior}")
         print(f"Hunger: {self.hunger}")
-        if self.behavior == Behavior.HUNGRY:
-            self.search_for_food(world,assets,food)
+        if self.behavior == Behavior.IDLE_FEAR:
+            self.image_frame = self.animation_system.play_animation("idle_panic", self.animations, 300)
+            self.image = pygame.transform.scale(self.image_frame, (self.size,self.size))
+        elif self.behavior == Behavior.HUNGRY:
+            self.search_for_food(world,assets,self.diet)
         elif self.behavior == Behavior.WANDER:
             self.wandering(world)
             self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
@@ -80,13 +87,16 @@ class Deer(Animal):
 
 
         
-
+    # detects enum state of deers brain and how the deer should react to certain things ->
+    # such as hunger being below 80 or any other conditions deciding for the deer to WANDER
     def evaluate_behavior(self):
 
         self.state_timer.current_time = pygame.time.get_ticks()
         if self.state_timer.current_time - self.state_timer.start_timer >= self.state_timer.timer_duration:
             random_fear = random.randint(1,3)
-            if self.hunger <= 80:
+            if self.in_danger == True:
+                self.behavior = Behavior.IDLE_FEAR
+            elif self.hunger <= 80:
                 self.behavior = Behavior.HUNGRY
             elif random_fear == 1:
                 self.behavior = Behavior.WANDER
@@ -97,7 +107,7 @@ class Deer(Animal):
 
             self.state_timer.start_timer = pygame.time.get_ticks()
 
-    # finds the closest berry           
+    # finds the closest berry (uses a search algorithm)          
     def search_for_berry(self,world,food):
         self.picked_berry = None
 
@@ -183,6 +193,46 @@ class Deer(Animal):
         self.search_for_flora(world,assets)
 
 
+    # MIGHT BE BROKEN (Seems to work for now)
+    # detect if a predator is in the radius of pray and then put pray into a freezed panic
+    def predator_around(self,world):
+        # detect when a predator gets near and freeze the deer
+        self.in_danger = False
+        closest_distance = float("inf")
+        distance = None
+        for i in range(len(world.predators)):
+            distance = (world.predators[i].location[0] - self.location[0])**2 + (world.predators[i].location[1] - self.location[1])**2
+
+            if (distance < closest_distance):
+                closest_distance = distance
+                print("Getting closer distance")
+
+            if (closest_distance <= self.search_radius):
+                print("Warning danger!")
+                self.in_danger = True
+                dangerous_predator = world.predators[i]
+                return dangerous_predator, self.in_danger
+                # print("Selected Berry")        
+        # this should play the idle fear animation
+        
+        return None,self.in_danger
+        
+
+    # # handles escaping a predator
+    # NEEDS FIXING
+    def flee_from_predator(self,world):
+        in_danger = self.predator_around(self,world)
+        # if predator gets too close Run in the opposite direction
+        if (in_danger):
+                predator_offset_X = self.picked_berry.location[0] - self.location[0]
+                predator_offset_Y = self.picked_berry.location[1] - self.location[1]
+            # execute fleeing
+
+            #switch back to fear (predator around)
+        # deer will get a 60% boost in speed to avoid the predator
+        # 1 / 15 chance they will not trigger resulting in a chance -
+        #predator gets to attack and potentially eat them.
+        pass
 
 
 

@@ -18,11 +18,16 @@ class World:
         self.berry_bushs = []
         self.flora = []
         self.landmasses = []
+        self.animals = []
+        self.predators = []
+        self.pray = []
 
-
+    # grabs the mouse position on screen
     def mouse_position(self):
         self.mouse_pos_x, self.mouse_pos_y = pygame.mouse.get_pos()
         return self.mouse_pos_x,self.mouse_pos_y
+
+    # moves the camera by an offset given by the mouse position
     def move_camera(self):
 
 
@@ -41,17 +46,18 @@ class World:
             # print(f"Offset X: {offsetX}, Offset Y: {offsetY}")
             # print(f"Camera: X: {self.camera[0]}, Camera Y: {self.camera[1]}")
         
-
+    # allows camera to zoom in by adjusting zoom_scale
     def zoom_in_camera(self,zoom_scale):
         self.camera.zoom += zoom_scale
         if (self.camera.zoom >= 8):
             self.camera.zoom = 8
+    # allows camera to zoom out by adjusting zoom_scale
     def zoom_out_camera(self, zoom_scale):
         self.camera.zoom -= zoom_scale
         if (self.camera.zoom <= 0.1):
             self.camera.zoom = 0.1
         
-
+    # spawns any object in game
     def spawn_objects(self, obj, *obj_arguments):
         new_object = obj(*obj_arguments)
         # print(self.objects)
@@ -59,6 +65,7 @@ class World:
 
         self.objects.append(new_object)
 
+    # searches for a target object. (can be any type of object!) then returns it
     def object_search(self,target_obj):
         target_list = []
         for i in range(len(self.objects)):
@@ -68,6 +75,17 @@ class World:
                 target_list.append(self.objects[i])
 
         return target_list
+
+    # def spawn_animal(self, animal, *animal_arguments):
+    #     new_animal = animal(*animal_arguments)
+
+    #     if animal.is_predator == True:
+    #         self.animals.append(new_animal)
+    #         self.predators.append(new_animal)
+    #     else:
+    #         self.animals.append(new_animal)
+    #         self.pray.append(new_animal)
+    
 
     # this detects whatever you put into it if its on land or not.
     def is_on_land(self,entity_X, entity_Y):

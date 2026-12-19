@@ -14,12 +14,13 @@ class Wolf(Animal):
         self.image_frame = self.animations["idle"][0]
         self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))
         self.is_on_land = world.is_on_land(self.location[0],self.location[1])
+        self.is_predator = True
 
-    # right now adding all functions required to know generally how much needs to be figured out
-    def update(self):
+    # Wolfs brain to control Hunger and other states
+    def species_behavior(self,world,assets,screen):
         self.hunger_state()
 
-
+    # method to decide behavior conditions for wolf 
     def evaluate_behavior(self):
         self.state_timer.current_time = pygame.time.get_ticks()
         if self.state_timer.current_time - self.state_timer.start_timer >= self.state_timer.timer_duration:
@@ -36,7 +37,7 @@ class Wolf(Animal):
             self.state_timer.start_timer = pygame.time.get_ticks()
 
         
-
+    # wolfs search for food method and behavior
     def search_for_food():
         pass
 

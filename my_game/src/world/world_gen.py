@@ -5,14 +5,7 @@ from src.entities.objects.berry_bush import BerryBush
 from src.entities.objects.rock import Rock
 from src.world.land_mass import Land_Mass
 
-"""
-trees = []
-berry_bushs = []
-flora = [trees[] and berry_bushs[]]
 
-generate_flora -> generates trees, and bushes (question: Should we make it generate more? (no I dont think so))
-reason: because berry items dont need to generate on world load. but after some time in game when harvest is triggered
-"""
 class World_Gen:
     def __init__(self, assets):
         self.assets = assets
@@ -20,7 +13,8 @@ class World_Gen:
 
 
 
-
+    # generates all types of flora (trees, rock, bushes, etc) with a ->
+    # algorithm that scatters them around a landmass. Starting with one placed object (wherever the user chooses flora_x,flora_y)
     def generate_flora(self, flora_x,flora_y,world,assets):
         """
         We need to add a random pool next. so bushes, rocks, etc can generate
@@ -85,10 +79,39 @@ class World_Gen:
                     # if (distance > tree_list[k][3]):
 
 
-    def generate_entities(self, obj, *obj_arguments):
-        pass
+    # creates one entity (useful for testing)
+    def generate_entity(self,world, entity, *entity_arguments):
+        new_entity = entity(*entity_arguments)
 
+        if new_entity.is_predator == True:
+            world.animals.append(new_entity)
+            world.predators.append(new_entity)
+        else:
+            world.animals.append(new_entity)
+            world.pray.append(new_entity)
+            
+        return new_entity
 
+    # creates multiple entities at a time
+    def generate_entities(self,world,number,entity, *entity_arguments):
+        # we need to make a loop of nums and generate entities based off the number
+
+        for i in range(number):
+            new_entity = entity(*entity_arguments)
+
+            if new_entity.is_predator == True:
+                world.animals.append(new_entity)
+                world.predators.append(new_entity)
+
+            else:
+                world.animals.append(new_entity)
+                world.pray.append(new_entity)    
+   
+        # we need to append them to a list (animals or maybe even a new one)
+        # we need to determine if they're a predator or whatever else we add in the future
+        # then we need to return most likely a list
+        
+    # generates landmass object (allows multiple landmasses and referencing of landmass)
     def generate_landmass(self,world, land_mass, *landmass_arguments):
         land_mass = Land_Mass(*landmass_arguments)
         world.landmasses.append(land_mass)

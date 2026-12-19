@@ -3,6 +3,7 @@ class Asset_Manager:
     def __init__(self):
         pass
 
+    # Holds all the assets/textures in the game and allows other classes to call for their textures
     def load_assets(self):
         # loaded object assets
         self.tree_img = pygame.image.load("/Users/sammy/Programming/Python/Simulation/my_game/assets/objects/tree/tree.png").convert_alpha()

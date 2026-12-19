@@ -13,6 +13,7 @@ class BerryBush:
         self.image = pygame.transform.scale(self.fruit_state, (size, size))
         self.radius = 50
 
+    # Allows Bush to be harvested for its berries
     def harvest_bush(self,world,assets):
         if self.fruit_ready == True:
             if (self.berry_quantity == 1):
@@ -29,7 +30,7 @@ class BerryBush:
             self.fruit_ready = False
             self.image = pygame.transform.scale(self.fruit_state, (self.size, self.size))
 
-
+    # Controls the image we display for berry bush (if berries present or not display the correct image!)
     @property
     def fruit_state(self):
         if (self.fruit_ready):

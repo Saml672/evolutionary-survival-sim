@@ -10,6 +10,8 @@ class Behavior(Enum):
     IDLE = 1
     WANDER = 2
     HUNGRY = 3
+    IDLE_FEAR = 4
+    FEAR = 5
 
 class Animal(ABC):
     def __init__(self, x, y, assets, size=50,speed=1,
@@ -31,16 +33,19 @@ class Animal(ABC):
         self.consumption_timer = Timer(1000)
         self.behavior = Behavior.IDLE
         self.radius = (50)**2
-        self.search_radius = self.radius * 2 # used to make animals less stupid. (less wandering and targetting food better)
+        self.search_radius = 200**2 # used to make animals less stupid. (less wandering and targetting food better)
 
+    # Abstract requirment that each animal requires a species_behavior brain to function
     @abstractmethod
-    def update(self):
-        pass
+    def species_behavior(self, world, assets,screen):
+        self.species_behavior(world,assets,screen)
 
+    #Abstract requirement that each animal requries the ability to evaluate their own behavior
     @abstractmethod
     def evaluate_behavior(self):
         pass
 
+    # controls how hunger is lost for each animal!
     def hunger_state(self):
         print("Hunger triggering")
         self.hunger_timer.current_time = pygame.time.get_ticks()
@@ -52,13 +57,14 @@ class Animal(ABC):
                 self.health -= 2
                 print("hunger loss happening!")
 
+    # Abstract requirment for each animal to have the ability to search for food
     @abstractmethod
     def search_for_food():
         pass
 
 
 
-
+    # basic wandering method (randomly go left,right,up, or down)
     def wandering(self,world):
         self.wander_timer.current_time = pygame.time.get_ticks()
         if self.random_direction == 1:

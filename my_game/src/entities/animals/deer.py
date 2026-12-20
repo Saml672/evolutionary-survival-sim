@@ -48,6 +48,7 @@ class Deer(Animal):
         self.is_predator = False
         self.diet = Berry
         self.in_danger = False
+        self.is_moving_toward = False
         # print(f"Detection for land?: {self.is_on_land}")
         # print(f"hunger: {self.hunger}")
         # print(f"health: {self.health}")
@@ -69,13 +70,16 @@ class Deer(Animal):
         pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,200,2)
 
         
-        print(f"State: {self.behavior}")
-        print(f"Hunger: {self.hunger}")
+        # print(f"State: {self.behavior}")
+        # print(f"Hunger: {self.hunger}")
         if self.behavior == Behavior.IDLE_FEAR:
             self.image_frame = self.animation_system.play_animation("idle_panic", self.animations, 300)
             self.image = pygame.transform.scale(self.image_frame, (self.size,self.size))
         elif self.behavior == Behavior.HUNGRY:
             self.search_for_food(world,assets,self.diet)
+        elif self.behavior == Behavior.WALKING:
+            self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
+            self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))             
         elif self.behavior == Behavior.WANDER:
             self.wandering(world)
             self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
@@ -86,13 +90,20 @@ class Deer(Animal):
             self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))
 
 
+
         
     # detects enum state of deers brain and how the deer should react to certain things ->
     # such as hunger being below 80 or any other conditions deciding for the deer to WANDER
     def evaluate_behavior(self):
+        if self.is_moving_toward == True:
+            # print("Trying to play Idle Animation!")
+            self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
+            self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))
 
         self.state_timer.current_time = pygame.time.get_ticks()
         if self.state_timer.current_time - self.state_timer.start_timer >= self.state_timer.timer_duration:
+            print("Other states are triggering!")
+            
             random_fear = random.randint(1,3)
             if self.in_danger == True:
                 self.behavior = Behavior.IDLE_FEAR
@@ -124,6 +135,36 @@ class Deer(Animal):
                 # print("Selected Berry")
         return self.picked_berry
 
+    # allows targetted movement to a certain rule!
+    def move_toward(self, world, target):
+                # print("Move toward triggering!")
+                # then we use movement based off offset difference to get to berry
+                target_offset_X = target.location[0] - self.location[0]
+                target_offset_Y = target.location[1] - self.location[1]
+                self.is_moving_toward = True
+                # print(f"Is_moving_toward: {self.is_moving_toward}")
+                if target_offset_X > 5:
+                    # RIGHT
+                    proposed_pos = self.movement.proposed_vector_movement(1,0)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(1,0)
+                if target_offset_X < -5:
+                    # LEFT
+                    proposed_pos = self.movement.proposed_vector_movement(-1,0)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(-1,0)
+                if target_offset_Y > 5:
+                    # DOWN
+                    proposed_pos = self.movement.proposed_vector_movement(0,1)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(0,1)
+                if target_offset_Y < -5:
+                    # UP
+                    proposed_pos = self.movement.proposed_vector_movement(0,-1)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(0,-1)
+                # I have to add a consume condition here
+        
     # decides whether to eat it or move toward it
     def picked_food(self,world):
         # this then determines if we picked a berry. then the deer can eat it or ignore
@@ -131,37 +172,16 @@ class Deer(Animal):
             self.consumption_timer.current_time = pygame.time.get_ticks()
             if (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and self.closest_distance <= self.radius:
                 consumption.consume(self.picked_berry,self)
+                self.is_moving_toward = False
                 # print("Consumed Berry!")
                 world.objects.remove(self.picked_berry)
                 self.picked_berry = None
                 self.consumption_timer.start_timer = pygame.time.get_ticks()
             # if consumption timer is done and your closest distance is farther then radius (then find the berrys offset and move toward it)
             elif (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and self.closest_distance > self.radius:
-                # then we use movement based off offset difference to get to berry
-                picked_berry_offset_X = self.picked_berry.location[0] - self.location[0]
-                picked_berry_offset_Y = self.picked_berry.location[1] - self.location[1]
+                self.move_toward(world,self.picked_berry)
                 
-                if picked_berry_offset_X > 5:
-                    # RIGHT
-                    proposed_pos = self.movement.proposed_vector_movement(1,0)
-                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(1,0)
-                if picked_berry_offset_X < -5:
-                    # LEFT
-                    proposed_pos = self.movement.proposed_vector_movement(-1,0)
-                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(-1,0)
-                if picked_berry_offset_Y > 5:
-                    # DOWN
-                    proposed_pos = self.movement.proposed_vector_movement(0,1)
-                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(0,1)
-                if picked_berry_offset_Y < -5:
-                    # UP
-                    proposed_pos = self.movement.proposed_vector_movement(0,-1)
-                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(0,-1)
-                # I have to add a consume condition here
+
 
     # looks for a bush when no berries are available 
     def search_for_flora(self,world,assets):
@@ -205,10 +225,10 @@ class Deer(Animal):
 
             if (distance < closest_distance):
                 closest_distance = distance
-                print("Getting closer distance")
+                # print("Getting closer distance")
 
             if (closest_distance <= self.search_radius):
-                print("Warning danger!")
+                # print("Warning danger!")
                 self.in_danger = True
                 dangerous_predator = world.predators[i]
                 return dangerous_predator, self.in_danger

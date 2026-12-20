@@ -10,8 +10,9 @@ class Behavior(Enum):
     IDLE = 1
     WANDER = 2
     HUNGRY = 3
-    IDLE_FEAR = 4
-    FEAR = 5
+    WALKING = 4
+    IDLE_FEAR = 5
+    FEAR = 6
 
 class Animal(ABC):
     def __init__(self, x, y, assets, size=50,speed=1,
@@ -29,7 +30,7 @@ class Animal(ABC):
         self.random_direction = random.randint(1,4)
         self.wander_timer = Timer(5000)
         self.hunger_timer = Timer(10000)
-        self.state_timer = Timer(2000)
+        self.state_timer = Timer(4000)
         self.consumption_timer = Timer(1000)
         self.behavior = Behavior.IDLE
         self.radius = (50)**2
@@ -47,7 +48,7 @@ class Animal(ABC):
 
     # controls how hunger is lost for each animal!
     def hunger_state(self):
-        print("Hunger triggering")
+        # print("Hunger triggering")
         self.hunger_timer.current_time = pygame.time.get_ticks()
         if self.hunger_timer.current_time - self.hunger_timer.start_timer >= self.hunger_timer.timer_duration:
             self.hunger -= 2

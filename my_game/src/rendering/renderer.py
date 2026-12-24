@@ -21,4 +21,5 @@ def draw_objects(obj, screen,world):
 #     print("Zoom:", world.camera.zoom)
 #     print("Size:", obj.size)
     scaled_img = pygame.transform.scale(obj.image, (obj.size *  world.camera.zoom, obj.size * world.camera.zoom))
-    screen.blit(scaled_img,screen_offset)
+    image_rect = scaled_img.get_rect(center=screen_offset)
+    screen.blit(scaled_img,image_rect)

@@ -28,7 +28,7 @@ eats it (wanders around again)
 class Deer(Animal):
     def __init__(self, x,y, world,assets):
         super().__init__(x,y, assets.deer,
-                         hunger=20)
+                         hunger=20, is_predator=False)
         self.animations = {
             "walking" : self.animation_system.spritesheet_extraction(0,0,32,32,4),
             "idle" : self.animation_system.spritesheet_extraction(0,32,32,32,3),
@@ -45,16 +45,18 @@ class Deer(Animal):
         self.food_list = None
         self.closest_distance = float("inf")
         self.distance = 0
-        self.is_predator = False
         self.diet = Berry
         self.in_danger = False
-        self.is_moving_toward = False
+        self.is_scared = False
+        self.is_speed_boosted = False
+        self.is_fleeing = False
+        self.current_predator = None
         # print(f"Detection for land?: {self.is_on_land}")
         # print(f"hunger: {self.hunger}")
         # print(f"health: {self.health}")
         # print(f"max_health: {self.max_health}")
         # print(f"max_hunger: {self.max_hunger}")
-
+        print(f"Starting speed: {self.speed}")
 
 
     # Controls Deers brain (handles hunger, behavior, predator detection calling etc)
@@ -69,17 +71,23 @@ class Deer(Animal):
         deer_tempY + self.image.get_height() / 2)
         pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,200,2)
 
-        
+        # print(f"in_danger?: {self.in_danger}")
         # print(f"State: {self.behavior}")
         # print(f"Hunger: {self.hunger}")
-        if self.behavior == Behavior.IDLE_FEAR:
+        if self.behavior == Behavior.FEAR:
+            print("Fear triggering!")
+            self.flee_from_predator(world)
+            self.image_frame = self.animation_system.play_animation("panic_run", self.animations, 300)
+            self.image = pygame.transform.scale(self.image_frame, (self.size,self.size))
+        elif self.behavior == Behavior.IDLE_FEAR:
             self.image_frame = self.animation_system.play_animation("idle_panic", self.animations, 300)
             self.image = pygame.transform.scale(self.image_frame, (self.size,self.size))
+
         elif self.behavior == Behavior.HUNGRY:
             self.search_for_food(world,assets,self.diet)
-        elif self.behavior == Behavior.WALKING:
-            self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
-            self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))             
+        # elif self.behavior == Behavior.WALKING:
+        #     self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
+        #     self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))             
         elif self.behavior == Behavior.WANDER:
             self.wandering(world)
             self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
@@ -102,11 +110,14 @@ class Deer(Animal):
 
         self.state_timer.current_time = pygame.time.get_ticks()
         if self.state_timer.current_time - self.state_timer.start_timer >= self.state_timer.timer_duration:
-            print("Other states are triggering!")
+            # print("Other states are triggering!")
             
             random_fear = random.randint(1,3)
             if self.in_danger == True:
+                self.behavior = Behavior.FEAR
+            elif self.is_scared == True:
                 self.behavior = Behavior.IDLE_FEAR
+
             elif self.hunger <= 80:
                 self.behavior = Behavior.HUNGRY
             elif random_fear == 1:
@@ -135,42 +146,14 @@ class Deer(Animal):
                 # print("Selected Berry")
         return self.picked_berry
 
-    # allows targetted movement to a certain rule!
-    def move_toward(self, world, target):
-                # print("Move toward triggering!")
-                # then we use movement based off offset difference to get to berry
-                target_offset_X = target.location[0] - self.location[0]
-                target_offset_Y = target.location[1] - self.location[1]
-                self.is_moving_toward = True
-                # print(f"Is_moving_toward: {self.is_moving_toward}")
-                if target_offset_X > 5:
-                    # RIGHT
-                    proposed_pos = self.movement.proposed_vector_movement(1,0)
-                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(1,0)
-                if target_offset_X < -5:
-                    # LEFT
-                    proposed_pos = self.movement.proposed_vector_movement(-1,0)
-                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(-1,0)
-                if target_offset_Y > 5:
-                    # DOWN
-                    proposed_pos = self.movement.proposed_vector_movement(0,1)
-                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(0,1)
-                if target_offset_Y < -5:
-                    # UP
-                    proposed_pos = self.movement.proposed_vector_movement(0,-1)
-                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(0,-1)
-                # I have to add a consume condition here
+
         
     # decides whether to eat it or move toward it
     def picked_food(self,world):
         # this then determines if we picked a berry. then the deer can eat it or ignore
         if (self.picked_berry != None):
             self.consumption_timer.current_time = pygame.time.get_ticks()
-            if (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and self.closest_distance <= self.radius:
+            if (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and self.closest_distance <= self.eating_radius:
                 consumption.consume(self.picked_berry,self)
                 self.is_moving_toward = False
                 # print("Consumed Berry!")
@@ -178,7 +161,7 @@ class Deer(Animal):
                 self.picked_berry = None
                 self.consumption_timer.start_timer = pygame.time.get_ticks()
             # if consumption timer is done and your closest distance is farther then radius (then find the berrys offset and move toward it)
-            elif (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and self.closest_distance > self.radius:
+            elif (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and self.closest_distance > self.eating_radius:
                 self.move_toward(world,self.picked_berry)
                 
 
@@ -213,11 +196,12 @@ class Deer(Animal):
         self.search_for_flora(world,assets)
 
 
-    # MIGHT BE BROKEN (Seems to work for now)
+
     # detect if a predator is in the radius of pray and then put pray into a freezed panic
     def predator_around(self,world):
         # detect when a predator gets near and freeze the deer
         self.in_danger = False
+        self.is_scared = False
         closest_distance = float("inf")
         distance = None
         for i in range(len(world.predators)):
@@ -228,31 +212,86 @@ class Deer(Animal):
                 # print("Getting closer distance")
 
             if (closest_distance <= self.search_radius):
+
+                self.is_scared = True
+                dangerous_predator = world.predators[i]
+            print(f"Distance: {closest_distance}, Danger threshold: {self.radius}")
+            print("Deer:", self.location)
+            print("Wolf:", world.predators[i].location)
+            if (closest_distance <= self.radius):
                 # print("Warning danger!")
+                # print("Triggering radius check")
+                self.flee_timer.start_timer = pygame.time.get_ticks()
+                self.is_scared = True
                 self.in_danger = True
                 dangerous_predator = world.predators[i]
+                print("Predator:", dangerous_predator)
+                print("In danger:", self.in_danger)
+                print("Predator count:", len(world.predators))
                 return dangerous_predator, self.in_danger
                 # print("Selected Berry")        
+            
         # this should play the idle fear animation
-        
-        return None,self.in_danger
+        if self.is_speed_boosted == True and self.in_danger == False:
+            print("Take away speed boost")
+            self.speed = self.speed / 1.60
+            self.is_speed_boosted = False
+            self.is_scared = False
+            print(f"Set back to OG speed: {self.speed}")
+        print("No longer in danger:", self.in_danger)
+        return None, self.in_danger 
         
 
     # # handles escaping a predator
     # NEEDS FIXING
     def flee_from_predator(self,world):
-        in_danger = self.predator_around(self,world)
+        dangerous_predator,self.in_danger = self.predator_around(world)
+
+        if self.is_speed_boosted == False and self.in_danger == True:
+            print("Applying speed boost")
+            self.speed = self.speed * 1.60
+            self.is_speed_boosted = True
+        print(f"New speed: {self.speed}")
+
         # if predator gets too close Run in the opposite direction
-        if (in_danger):
-                predator_offset_X = self.picked_berry.location[0] - self.location[0]
-                predator_offset_Y = self.picked_berry.location[1] - self.location[1]
+        # prediction will cause an ERROR where deer waits 7 seconds to flee (MAYBE?)
+
+        if (self.in_danger and not self.is_fleeing):
+            self.is_fleeing = True
+            self.current_predator = dangerous_predator
+            self.flee_timer.start_timer = pygame.time.get_ticks()
+
+        if (self.is_fleeing):
+            if (self.flee_timer.current_time - self.flee_timer.start_timer <= self.flee_timer.timer_duration):
+                self.flee_timer.current_time = pygame.time.get_ticks()
+                self.move_away(world,self.current_predator)   
+            else:
+                self.is_fleeing = False     
+            # self.flee_timer.start_timer = pygame.time.get_ticks()
+
             # execute fleeing
+            """
+            we could use a timer to determine if the deer is safe
+            Approach 1: Move away and on a loop check distance from predator after 7 seconds. if distance > comfortable_distance then deer switches to idle_fear
+            idle_fear for 8 seconds so its ready to flee again if the predator is back. if not. then it switches back to normal behaviors
+            """
+        else:
+            self.behavior = Behavior.IDLE
+
+            
+        print(f"Starting time: {self.flee_timer.start_timer}")
+        print(f"current time: {self.flee_timer.current_time}")
+
+            
+
+        
+
 
             #switch back to fear (predator around)
         # deer will get a 60% boost in speed to avoid the predator
         # 1 / 15 chance they will not trigger resulting in a chance -
         #predator gets to attack and potentially eat them.
-        pass
+        
 
 
 

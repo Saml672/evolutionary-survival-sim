@@ -64,6 +64,7 @@ class World:
         # print(new_object)
 
         self.objects.append(new_object)
+        return new_object
 
     # searches for a target object. (can be any type of object!) then returns it
     def object_search(self,target_obj):

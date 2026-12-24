@@ -17,7 +17,7 @@ class Behavior(Enum):
 class Animal(ABC):
     def __init__(self, x, y, assets, size=50,speed=1,
                  health=100,max_health=100, 
-                 hunger=100,max_hunger=100):
+                 hunger=100,max_hunger=100, is_predator = False):
         self.location = pygame.Vector2(x,y)
         self.speed = speed
         self.health = health
@@ -33,8 +33,15 @@ class Animal(ABC):
         self.state_timer = Timer(4000)
         self.consumption_timer = Timer(1000)
         self.behavior = Behavior.IDLE
-        self.radius = (50)**2
-        self.search_radius = 200**2 # used to make animals less stupid. (less wandering and targetting food better)
+        self.eating_radius = (50)**2 # this is for the eating radius
+        self.radius = (100)**2 # this is for typical detection
+        self.search_radius = 200**2 # broader search radius for farther detection
+        self.is_moving_toward = False
+        self.is_predator = False
+        if is_predator:
+            self.is_predator = True
+        if is_predator == False:
+            self.flee_timer = Timer(2000)
 
     # Abstract requirment that each animal requires a species_behavior brain to function
     @abstractmethod
@@ -93,7 +100,58 @@ class Animal(ABC):
             self.wander_timer.start_timer = pygame.time.get_ticks()
             self.random_direction = random.randint(1,4)
 
+    # allows targetted movement to a certain rule!
+    def move_toward(self, world, target):
+                # print("Move toward triggering!")
+                # then we use movement based off offset difference to get to berry
+                target_offset_X = target.location[0] - self.location[0]
+                target_offset_Y = target.location[1] - self.location[1]
+                self.is_moving_toward = True
+                # print(f"Is_moving_toward: {self.is_moving_toward}")
+                if target_offset_X > 5:
+                    # RIGHT
+                    proposed_pos = self.movement.proposed_vector_movement(1,0)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(1,0)
+                if target_offset_X < -5:
+                    # LEFT
+                    proposed_pos = self.movement.proposed_vector_movement(-1,0)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(-1,0)
+                if target_offset_Y > 5:
+                    # DOWN
+                    proposed_pos = self.movement.proposed_vector_movement(0,1)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(0,1)
+                if target_offset_Y < -5:
+                    # UP
+                    proposed_pos = self.movement.proposed_vector_movement(0,-1)
+                    if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                        self.movement.vector_movement(0,-1)
 
+    def move_away(self,world,target):
+        target_offset_X = target.location[0] - self.location[0]
+        target_offset_Y = target.location[1] - self.location[1]
+        self.is_moving_toward = True
+        # maybe change to 0. 1 might cause glitches
+        if target_offset_X > 1:
+            proposed_pos = self.movement.proposed_vector_movement(-1,0)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(-1,0)
+        if target_offset_X < -1:
+            proposed_pos = self.movement.proposed_vector_movement(1,0)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(1,0)
+        if target_offset_Y > 1:
+            proposed_pos = self.movement.proposed_vector_movement(0,-1)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(0,-1)
+        if target_offset_Y < 1:
+            proposed_pos = self.movement.proposed_vector_movement(0,1)
+            if world.is_on_land(proposed_pos.x,proposed_pos.y):
+                self.movement.vector_movement(0,1)
+
+        
 """
 Everything every animal needs to do:
 eat,drink water, movement, reproduce, baby/adult form, aging, energy(resting after actions),

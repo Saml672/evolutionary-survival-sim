@@ -40,7 +40,7 @@ pygame.display.set_caption('Simulation')
 #img_large = pygame.transform.scale(img, (200, 200))
 # deer_temp = Deer(land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 # wolf_temp = Wolf(land_mass.location_center[0] - 100,land_mass.location_center[1] - 100,world_object, asset_manage)
-wolf_entities = world_generation.generate_entities(world_object,1,Wolf, land_mass.location_center[0] - 300,land_mass.location_center[1] - 300,world_object, asset_manage)
+wolf_entities = world_generation.generate_entities(world_object,1,Wolf, land_mass.location_center[0] + 400,land_mass.location_center[1] + 400,world_object, asset_manage)
 # deer_temp = world_generation.generate_entity(world_object ,Deer, land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 deer_entities = world_generation.generate_entities(world_object,1,Deer, land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 while running:

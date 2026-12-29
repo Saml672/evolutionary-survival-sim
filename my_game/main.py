@@ -63,16 +63,17 @@ while running:
     for object in world_object.objects:
         renderer.draw_objects(object,screen,world_object)
 
-
+    
+    world_object.cleanup_dead_animals()
     for animal in world_object.animals:
-        world_object.cleanup_dead_animals()
+
         renderer.draw_objects(animal,screen,world_object)
         # The problem is the parameter Berry is being forced on every Animal
         animal.species_behavior(world_object,asset_manage,screen)
-
+        
+    world_object.cleanup_effects()
     for effect in world_object.effects:
         effect.update()
-        world_object.cleanup_effects()
         renderer.draw_objects(effect,screen,world_object)
 
 

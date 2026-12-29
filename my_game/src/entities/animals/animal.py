@@ -5,7 +5,7 @@ from src.animation.animation_system import Animation_System
 from src.core.timer import Timer
 from enum import Enum
 from src.entities.entity_systems.movement import Movement
-from src.effects.effect import Effect
+from src.effects.attack_effect import Attack_Effect
 class Behavior(Enum):
     IDLE = 1
     WANDER = 2
@@ -27,7 +27,7 @@ class Animal(ABC):
         self.max_hunger = max_hunger 
         self.animation_system = Animation_System(assets)
         self.size = size
-        self.effect = Effect
+        self.attack_effect = Attack_Effect
         self.movement = Movement(self.location,self.speed)
         self.random_direction = random.randint(1,4)
         self.wander_timer = Timer(5000)
@@ -194,7 +194,7 @@ class Animal(ABC):
         if (result <= self.attack_range and self.attack_timer.current_time - self.attack_timer.start_timer >= self.attack_timer.timer_duration):
             # we need our timer
             # we need to add a attack function
-            world.spawn_effect(effect, receiver.location[0], receiver.location[1],assets)
+            world.spawn_effect(effect, receiver.location[0], receiver.location[1],assets, receiver)
             receiver.health = receiver.health - self.attack_strength
             self.attack_timer.start_timer = pygame.time.get_ticks()
             # print(f"start attack timer: {self.attack_timer.start_timer}")

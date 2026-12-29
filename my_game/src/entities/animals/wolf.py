@@ -58,7 +58,7 @@ class Wolf(Animal):
 
             # we need our timer
             # we need to add a attack function
-            self.attack(world,current_pray, self.effect, assets)
+            self.attack(world,current_pray, self.attack_effect, assets)
         else:
             return None
         

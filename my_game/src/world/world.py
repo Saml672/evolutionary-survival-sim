@@ -17,6 +17,7 @@ class World:
         self.objects = []
         self.berry_bushs = []
         self.flora = []
+        self.effects = []
         self.landmasses = []
         self.animals = []
         self.predators = []
@@ -66,6 +67,13 @@ class World:
         self.objects.append(new_object)
         return new_object
 
+    # spawns a new effect in game (testing method still)
+    def spawn_effect(self, effect, *effect_arguments):
+        new_effect = effect(*effect_arguments)
+
+        self.effects.append(new_effect)
+        return new_effect
+    
     # searches for a target object. (can be any type of object!) then returns it
     def object_search(self,target_obj):
         target_list = []
@@ -76,7 +84,16 @@ class World:
                 target_list.append(self.objects[i])
 
         return target_list
+    
+    def animal_search(self,target_animal):
+        target_list = []
+        for i in range(len(self.animals)):
 
+            if (isinstance(self.animals[i],target_animal)):
+                
+                target_list.append(self.animals[i])
+
+        return target_list
     # def spawn_animal(self, animal, *animal_arguments):
     #     new_animal = animal(*animal_arguments)
 
@@ -100,8 +117,24 @@ class World:
 
         return False
 
-
-
+    def cleanup_dead_animals(self):
+        for animal in self.animals:
+            if animal.is_dead == True:
+                self.animals.remove(animal)
+                if animal.is_predator == True:
+                    self.predators.remove(animal)
+                else:
+                    self.pray.remove(animal)
+        
+    def cleanup_effects(self):
+        for effect in self.effects:
+            if effect.effect_is_done == True:
+                self.effects.remove(effect)
+                
+    # checks the distance between two objects and returns it
+    def distance_between_two_objects(self,object_one,object_two):
+        distance = (object_one.location[0] - object_two.location[0])**2 + (object_one.location[1] - object_two.location[1])**2
+        return distance
 
 
 

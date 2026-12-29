@@ -11,7 +11,9 @@ class Animation_System:
 
 
 
-
+    # x and y = positions for extraction
+    # width and height = how large is the frame we're extracting (most of the time 32 by 32)
+    # count = how many frames in the animation are we extracting.
     def spritesheet_extraction(self,x,y,width,height, count):
         """
         trigger is when count is 0:

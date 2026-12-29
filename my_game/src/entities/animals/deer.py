@@ -56,12 +56,12 @@ class Deer(Animal):
         # print(f"health: {self.health}")
         # print(f"max_health: {self.max_health}")
         # print(f"max_hunger: {self.max_hunger}")
-        print(f"Starting speed: {self.speed}")
+        # print(f"Starting speed: {self.speed}")
 
 
     # Controls Deers brain (handles hunger, behavior, predator detection calling etc)
     def species_behavior(self,world,assets,screen):
-        
+        self.death()
         self.hunger_state()
         self.evaluate_behavior()
         self.predator_around(world)
@@ -75,7 +75,7 @@ class Deer(Animal):
         # print(f"State: {self.behavior}")
         # print(f"Hunger: {self.hunger}")
         if self.behavior == Behavior.FEAR:
-            print("Fear triggering!")
+            # print("Fear triggering!")
             self.flee_from_predator(world)
             self.image_frame = self.animation_system.play_animation("panic_run", self.animations, 300)
             self.image = pygame.transform.scale(self.image_frame, (self.size,self.size))
@@ -85,6 +85,8 @@ class Deer(Animal):
 
         elif self.behavior == Behavior.HUNGRY:
             self.search_for_food(world,assets,self.diet)
+            self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
+            self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))           
         # elif self.behavior == Behavior.WALKING:
         #     self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
         #     self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))             
@@ -215,9 +217,9 @@ class Deer(Animal):
 
                 self.is_scared = True
                 dangerous_predator = world.predators[i]
-            print(f"Distance: {closest_distance}, Danger threshold: {self.radius}")
-            print("Deer:", self.location)
-            print("Wolf:", world.predators[i].location)
+            # print(f"Distance: {closest_distance}, Danger threshold: {self.radius}")
+            # print("Deer:", self.location)
+            # print("Wolf:", world.predators[i].location)
             if (closest_distance <= self.radius):
                 # print("Warning danger!")
                 # print("Triggering radius check")
@@ -225,20 +227,20 @@ class Deer(Animal):
                 self.is_scared = True
                 self.in_danger = True
                 dangerous_predator = world.predators[i]
-                print("Predator:", dangerous_predator)
-                print("In danger:", self.in_danger)
-                print("Predator count:", len(world.predators))
+                # print("Predator:", dangerous_predator)
+                # print("In danger:", self.in_danger)
+                # print("Predator count:", len(world.predators))
                 return dangerous_predator, self.in_danger
                 # print("Selected Berry")        
             
         # this should play the idle fear animation
         if self.is_speed_boosted == True and self.in_danger == False:
-            print("Take away speed boost")
+            # print("Take away speed boost")
             self.speed = self.speed / 1.60
             self.is_speed_boosted = False
             self.is_scared = False
-            print(f"Set back to OG speed: {self.speed}")
-        print("No longer in danger:", self.in_danger)
+        #     print(f"Set back to OG speed: {self.speed}")
+        # print("No longer in danger:", self.in_danger)
         return None, self.in_danger 
         
 
@@ -248,10 +250,10 @@ class Deer(Animal):
         dangerous_predator,self.in_danger = self.predator_around(world)
 
         if self.is_speed_boosted == False and self.in_danger == True:
-            print("Applying speed boost")
+            # print("Applying speed boost")
             self.speed = self.speed * 1.60
             self.is_speed_boosted = True
-        print(f"New speed: {self.speed}")
+        # print(f"New speed: {self.speed}")
 
         # if predator gets too close Run in the opposite direction
         # prediction will cause an ERROR where deer waits 7 seconds to flee (MAYBE?)
@@ -279,8 +281,8 @@ class Deer(Animal):
             self.behavior = Behavior.IDLE
 
             
-        print(f"Starting time: {self.flee_timer.start_timer}")
-        print(f"current time: {self.flee_timer.current_time}")
+        # print(f"Starting time: {self.flee_timer.start_timer}")
+        # print(f"current time: {self.flee_timer.current_time}")
 
             
 

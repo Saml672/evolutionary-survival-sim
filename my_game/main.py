@@ -5,10 +5,8 @@ import src.rendering.renderer as renderer
 from src.world.world import World
 import src.core.controls as controls
 from src.debugging.debug_tools import Debug_Tools
-from src.entities.items.berry import Berry
 from src.entities.animals.deer import Deer
 from src.entities.animals.wolf import Wolf
-from src.entities.animals.animal import Animal
 from src.world.land_mass import Land_Mass
 #pygame setup
 
@@ -37,12 +35,8 @@ world_generation.generate_flora(land_mass.location_center[0],land_mass.location_
 # name window
 pygame.display.set_caption('Simulation')
 # resize images
-#img_large = pygame.transform.scale(img, (200, 200))
-# deer_temp = Deer(land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
-# wolf_temp = Wolf(land_mass.location_center[0] - 100,land_mass.location_center[1] - 100,world_object, asset_manage)
 wolf_entities = world_generation.generate_entities(world_object,1,Wolf, land_mass.location_center[0] + 400,land_mass.location_center[1] + 400,world_object, asset_manage)
-# deer_temp = world_generation.generate_entity(world_object ,Deer, land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
-deer_entities = world_generation.generate_entities(world_object,1,Deer, land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
+deer_entities = world_generation.generate_entities(world_object,3,Deer, land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 while running:
 
 
@@ -71,22 +65,18 @@ while running:
 
 
     for animal in world_object.animals:
+        world_object.cleanup_dead_animals()
         renderer.draw_objects(animal,screen,world_object)
         # The problem is the parameter Berry is being forced on every Animal
         animal.species_behavior(world_object,asset_manage,screen)
 
+    for effect in world_object.effects:
+        effect.update()
+        world_object.cleanup_effects()
+        renderer.draw_objects(effect,screen,world_object)
 
-    # this was for a test delete it
+
   
-
-    # deer_tempX = deer_temp.location[0] - world_object.camera[0]
-    # deer_tempY = deer_temp.location[1] - world_object.camera[1]
-    # deer_temp_tuple = (deer_tempX + deer_temp.image.get_width() / 2,
-    # deer_tempY + deer_temp.image.get_height() / 2)
-    # pygame.draw.circle(screen,(0,0,0), deer_temp_tuple,50,2)
-    # renderer.draw_objects(deer_temp,screen,world_object)
-    # wolf_temp.update()
-    # renderer.draw_objects(wolf_temp,screen,world_object)
 
     #displays fps
     if (debug_tools.fps_on):

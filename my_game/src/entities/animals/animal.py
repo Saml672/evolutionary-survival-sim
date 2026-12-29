@@ -5,7 +5,7 @@ from src.animation.animation_system import Animation_System
 from src.core.timer import Timer
 from enum import Enum
 from src.entities.entity_systems.movement import Movement
-
+from src.effects.effect import Effect
 class Behavior(Enum):
     IDLE = 1
     WANDER = 2
@@ -17,7 +17,8 @@ class Behavior(Enum):
 class Animal(ABC):
     def __init__(self, x, y, assets, size=50,speed=1,
                  health=100,max_health=100, 
-                 hunger=100,max_hunger=100, is_predator = False):
+                 hunger=100,max_hunger=100, is_predator = False, 
+                 attack_strength=None, drops=[]):
         self.location = pygame.Vector2(x,y)
         self.speed = speed
         self.health = health
@@ -26,18 +27,24 @@ class Animal(ABC):
         self.max_hunger = max_hunger 
         self.animation_system = Animation_System(assets)
         self.size = size
+        self.effect = Effect
         self.movement = Movement(self.location,self.speed)
         self.random_direction = random.randint(1,4)
         self.wander_timer = Timer(5000)
         self.hunger_timer = Timer(10000)
         self.state_timer = Timer(4000)
         self.consumption_timer = Timer(1000)
+        self.attack_timer = Timer(1000)
         self.behavior = Behavior.IDLE
         self.eating_radius = (50)**2 # this is for the eating radius
         self.radius = (100)**2 # this is for typical detection
         self.search_radius = 200**2 # broader search radius for farther detection
         self.is_moving_toward = False
         self.is_predator = False
+        self.picked_food_object = None
+        self.is_dead = False
+        self.attack_strength = attack_strength
+        self.drops = drops
         if is_predator:
             self.is_predator = True
         if is_predator == False:
@@ -151,7 +158,51 @@ class Animal(ABC):
             if world.is_on_land(proposed_pos.x,proposed_pos.y):
                 self.movement.vector_movement(0,1)
 
+
+    # BROKEN (need to make it not use self and need to extract distances for other checks)         
+    def search_for_food(self,world,food):
+        self.picked_food_object = None
+
+        # search for food cannot see closest_distance causing crash 
+        self.closest_distance = float("inf")
+        self.food_list = world.animal_search(food)
+
+        for i in range(len(self.food_list)):
+            self.distance = (self.food_list[i].location[0] - self.location[0])**2 + (self.food_list[i].location[1] - self.location[1])**2
+
+            if (self.distance < self.closest_distance):
+                self.closest_distance = self.distance
+                self.picked_food_object = self.food_list[i]
+                # print("Selected Berry")
+        return self.picked_food_object
+
+
+
+    
+    def death(self):
+        if self.health <= 0:
+            self.health = 0
+            self.is_dead = True
+
+    def attack(self,world, receiver, effect, assets):
+
+        result = world.distance_between_two_objects(self, receiver)
+        self.attack_timer.current_time = pygame.time.get_ticks()
+        print(f"current attack timer: {self.attack_timer.current_time}")
+        # print(f"result of our predator and pray distance check: {result}")
+        # print(self.attack_timer.current_time - self.attack_timer.start_timer)
+        if (result <= self.attack_range and self.attack_timer.current_time - self.attack_timer.start_timer >= self.attack_timer.timer_duration):
+            # we need our timer
+            # we need to add a attack function
+            world.spawn_effect(effect, receiver.location[0], receiver.location[1],assets)
+            receiver.health = receiver.health - self.attack_strength
+            self.attack_timer.start_timer = pygame.time.get_ticks()
+            # print(f"start attack timer: {self.attack_timer.start_timer}")
+            # print("ATTACKED")
+            # print(f"Targets Health now: {receiver.health}")
         
+
+    
 """
 Everything every animal needs to do:
 eat,drink water, movement, reproduce, baby/adult form, aging, energy(resting after actions),

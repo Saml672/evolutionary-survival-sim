@@ -19,3 +19,7 @@ class Asset_Manager:
         self.wolf = pygame.image.load("/Users/sammy/Programming/Python/Simulation/my_game/assets/animals/wolf/wolf.png")
         self.placeholder = pygame.image.load("/Users/sammy/Programming/Python/Simulation/my_game/assets/placeholders/test_texture.png")
 
+        # effects
+
+        self.attack_animation = pygame.image.load("/Users/sammy/Programming/Python/Simulation/my_game/assets/effects/attack_animation.png")
+

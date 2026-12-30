@@ -84,24 +84,24 @@ class Animal(ABC):
         self.wander_timer.current_time = pygame.time.get_ticks()
         if self.random_direction == 1:
             # UP
-            proposed_pos = self.movement.proposed_vector_movement(0,-1)
+            proposed_pos = self.movement.proposed_vector_movement(0,-1,self.speed)
             if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(0,-1)
+                self.movement.vector_movement(0,-1,self.speed)
         elif self.random_direction == 2:
             # DOWN
-            proposed_pos = self.movement.proposed_vector_movement(0,1)
+            proposed_pos = self.movement.proposed_vector_movement(0,1,self.speed)
             if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(0,1)
+                self.movement.vector_movement(0,1,self.speed)
         elif self.random_direction == 3:
             # LEFT
-            proposed_pos = self.movement.proposed_vector_movement(-1,0)
+            proposed_pos = self.movement.proposed_vector_movement(-1,0,self.speed)
             if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(-1,0)
+                self.movement.vector_movement(-1,0,self.speed)
         elif self.random_direction == 4:
             # RIGHT
-            proposed_pos = self.movement.proposed_vector_movement(1,0)
+            proposed_pos = self.movement.proposed_vector_movement(1,0,self.speed)
             if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(1,0)
+                self.movement.vector_movement(1,0,self.speed)
 
         if self.wander_timer.current_time - self.wander_timer.start_timer >= self.wander_timer.timer_duration:
             self.wander_timer.start_timer = pygame.time.get_ticks()
@@ -117,24 +117,24 @@ class Animal(ABC):
                 # print(f"Is_moving_toward: {self.is_moving_toward}")
                 if target_offset_X > 5:
                     # RIGHT
-                    proposed_pos = self.movement.proposed_vector_movement(1,0)
+                    proposed_pos = self.movement.proposed_vector_movement(1,0,self.speed)
                     if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(1,0)
+                        self.movement.vector_movement(1,0, self.speed)
                 if target_offset_X < -5:
                     # LEFT
-                    proposed_pos = self.movement.proposed_vector_movement(-1,0)
+                    proposed_pos = self.movement.proposed_vector_movement(-1,0,self.speed)
                     if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(-1,0)
+                        self.movement.vector_movement(-1,0, self.speed)
                 if target_offset_Y > 5:
                     # DOWN
-                    proposed_pos = self.movement.proposed_vector_movement(0,1)
+                    proposed_pos = self.movement.proposed_vector_movement(0,1,self.speed)
                     if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(0,1)
+                        self.movement.vector_movement(0,1, self.speed)
                 if target_offset_Y < -5:
                     # UP
-                    proposed_pos = self.movement.proposed_vector_movement(0,-1)
+                    proposed_pos = self.movement.proposed_vector_movement(0,-1,self.speed)
                     if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                        self.movement.vector_movement(0,-1)
+                        self.movement.vector_movement(0,-1, self.speed)
 
     def move_away(self,world,target):
         target_offset_X = target.location[0] - self.location[0]
@@ -142,21 +142,22 @@ class Animal(ABC):
         self.is_moving_toward = True
         # maybe change to 0. 1 might cause glitches
         if target_offset_X > 1:
-            proposed_pos = self.movement.proposed_vector_movement(-1,0)
+            proposed_pos = self.movement.proposed_vector_movement(-1,0,self.speed)
             if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(-1,0)
+                self.movement.vector_movement(-1,0,self.speed)
         if target_offset_X < -1:
-            proposed_pos = self.movement.proposed_vector_movement(1,0)
+            proposed_pos = self.movement.proposed_vector_movement(1,0,self.speed)
             if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(1,0)
+                self.movement.vector_movement(1,0,self.speed)
         if target_offset_Y > 1:
-            proposed_pos = self.movement.proposed_vector_movement(0,-1)
+            proposed_pos = self.movement.proposed_vector_movement(0,-1,self.speed)
             if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(0,-1)
-        if target_offset_Y < 1:
-            proposed_pos = self.movement.proposed_vector_movement(0,1)
+                self.movement.vector_movement(0,-1,self.speed)
+        if target_offset_Y < -1:
+            proposed_pos = self.movement.proposed_vector_movement(0,1,self.speed)
             if world.is_on_land(proposed_pos.x,proposed_pos.y):
-                self.movement.vector_movement(0,1)
+                self.movement.vector_movement(0,1,self.speed)
+        print(type(self).__name__, "moving at speed:", self.speed)
 
 
     # BROKEN (need to make it not use self and need to extract distances for other checks)         

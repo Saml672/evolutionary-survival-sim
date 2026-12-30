@@ -6,12 +6,10 @@ FEATURES TO ADD:
     
     (FEATURES)
     - Wood can be used to make starter weapons and tools
-    - add a wolf to eat deer
     - add reproduction so animals can populate or go extinct
     (UI)
     - Add a Inventory for each human (so they can carry and craft stuff)
     (FIXES)
-    - Behavioral tweaks to fear and berry hunting are needed for deer
     - account for deer sprite dimensions when checking land boundaries
     
     - make flora generation method more flexible (allow parameter input and fix random parameter causing deletion of some flora. 300 could be 250 flora because of it)

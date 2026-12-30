@@ -56,7 +56,7 @@ class Deer(Animal):
         # print(f"health: {self.health}")
         # print(f"max_health: {self.max_health}")
         # print(f"max_hunger: {self.max_hunger}")
-        # print(f"Starting speed: {self.speed}")
+        print(f"Starting speed: {self.speed}")
 
 
     # Controls Deers brain (handles hunger, behavior, predator detection calling etc)
@@ -223,7 +223,6 @@ class Deer(Animal):
             if (closest_distance <= self.radius):
                 # print("Warning danger!")
                 # print("Triggering radius check")
-                self.flee_timer.start_timer = pygame.time.get_ticks()
                 self.is_scared = True
                 self.in_danger = True
                 dangerous_predator = world.predators[i]
@@ -236,10 +235,11 @@ class Deer(Animal):
         # this should play the idle fear animation
         if self.is_speed_boosted == True and self.in_danger == False:
             # print("Take away speed boost")
-            self.speed = self.speed / 1.60
+            
+            self.speed = self.speed / 2
             self.is_speed_boosted = False
             self.is_scared = False
-        #     print(f"Set back to OG speed: {self.speed}")
+            print(f"Set back to OG speed: {self.speed}")
         # print("No longer in danger:", self.in_danger)
         return None, self.in_danger 
         
@@ -251,9 +251,9 @@ class Deer(Animal):
 
         if self.is_speed_boosted == False and self.in_danger == True:
             # print("Applying speed boost")
-            self.speed = self.speed * 1.60
+            self.speed = self.speed * 2
             self.is_speed_boosted = True
-        # print(f"New speed: {self.speed}")
+        print(f"New speed: {self.speed}")
 
         # if predator gets too close Run in the opposite direction
         # prediction will cause an ERROR where deer waits 7 seconds to flee (MAYBE?)
@@ -266,7 +266,8 @@ class Deer(Animal):
         if (self.is_fleeing):
             if (self.flee_timer.current_time - self.flee_timer.start_timer <= self.flee_timer.timer_duration):
                 self.flee_timer.current_time = pygame.time.get_ticks()
-                self.move_away(world,self.current_predator)   
+                self.move_away(world,self.current_predator)
+                print("Animal speed:", self.speed)  
             else:
                 self.is_fleeing = False     
             # self.flee_timer.start_timer = pygame.time.get_ticks()

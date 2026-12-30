@@ -62,9 +62,10 @@ class Deer(Animal):
     # Controls Deers brain (handles hunger, behavior, predator detection calling etc)
     def species_behavior(self,world,assets,screen):
         self.death()
+        self.predator_around(world)
         self.hunger_state()
         self.evaluate_behavior()
-        self.predator_around(world)
+
         deer_tempX = self.location[0] - world.camera.x
         deer_tempY = self.location[1] - world.camera.y
         deer_temp_tuple = (deer_tempX + self.image.get_width() / 2,

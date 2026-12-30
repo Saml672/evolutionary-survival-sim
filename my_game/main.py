@@ -8,6 +8,7 @@ from src.debugging.debug_tools import Debug_Tools
 from src.entities.animals.deer import Deer
 from src.entities.animals.wolf import Wolf
 from src.world.land_mass import Land_Mass
+from src.entities.objects.tree import Tree
 #pygame setup
 
 pygame.init()
@@ -58,6 +59,8 @@ while running:
     # we need to make rendeering work with stuff in game time not just stuff generating now.
     for flora in world_object.flora: # change back to world_generation.flora when testing is done 
         renderer.draw_objects(flora, screen,world_object)
+        if isinstance(flora, Tree):
+            flora.update(world_object)
         # flora.harvest_bush(world_object,asset_manage)
         
     for object in world_object.objects:
@@ -75,7 +78,6 @@ while running:
     for effect in world_object.effects:
         effect.update()
         renderer.draw_objects(effect,screen,world_object)
-
 
   
 

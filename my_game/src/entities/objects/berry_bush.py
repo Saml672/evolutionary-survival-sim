@@ -17,14 +17,14 @@ class BerryBush:
     def harvest_bush(self,world,assets):
         if self.fruit_ready == True:
             if (self.berry_quantity == 1):
-                world.spawn_objects(Berry,self.location[0],self.location[1],50,assets)
+                world.spawn_objects(Berry,self.location[0],self.location[1],15,assets)
             elif (self.berry_quantity == 2):
-                world.spawn_objects(Berry,self.location[0],self.location[1],50,assets)
-                world.spawn_objects(Berry,self.location[0] - 10,self.location[1] + 10,50,assets)
+                world.spawn_objects(Berry,self.location[0],self.location[1],15,assets)
+                world.spawn_objects(Berry,self.location[0] - 10,self.location[1] + 10,15,assets)
             elif (self.berry_quantity == 3):
-                world.spawn_objects(Berry,self.location[0],self.location[1],50,assets)
-                world.spawn_objects(Berry,self.location[0] - 10,self.location[1] + 10,50,assets)
-                world.spawn_objects(Berry,self.location[0] +10,self.location[1] + 20,50,assets)
+                world.spawn_objects(Berry,self.location[0],self.location[1],15,assets)
+                world.spawn_objects(Berry,self.location[0] - 10,self.location[1] + 10,15,assets)
+                world.spawn_objects(Berry,self.location[0] + 10,self.location[1] + 20,15,assets)
 
 
             self.fruit_ready = False

@@ -5,7 +5,7 @@ import random
 import pygame
 class Wolf(Animal):
     def __init__(self,x,y,world,assets):
-        super().__init__(x,y,assets.wolf, is_predator = True, hunger=50, attack_strength = random.randint(10,15))
+        super().__init__(x,y,assets.wolf,assets, is_predator = True, hunger=50, attack_strength = random.randint(25,50),attack_timer=100)
         self.animations = {
             # add animations in here
             "walking" : self.animation_system.spritesheet_extraction(0,0,32,32,6),

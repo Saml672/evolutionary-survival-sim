@@ -15,18 +15,20 @@ class Behavior(Enum):
     FEAR = 6
 
 class Animal(ABC):
-    def __init__(self, x, y, assets, size=50,speed=1,
+    def __init__(self, x, y, spritesheet,assets, size=50,speed=1,
                  health=100,max_health=100, 
                  hunger=100,max_hunger=100, is_predator = False, 
-                 attack_strength=None, drops=[]):
+                 attack_strength=None, loot_table=[], attack_timer=1000):
         self.location = pygame.Vector2(x,y)
         self.speed = speed
         self.health = health
         self.max_health = max_health
         self.hunger = hunger
         self.max_hunger = max_hunger 
-        self.animation_system = Animation_System(assets)
+        self.assets = assets
+        self.animation_system = Animation_System(spritesheet)
         self.size = size
+
         self.attack_effect = Attack_Effect
         self.movement = Movement(self.location,self.speed)
         self.random_direction = random.randint(1,4)
@@ -34,7 +36,7 @@ class Animal(ABC):
         self.hunger_timer = Timer(10000)
         self.state_timer = Timer(4000)
         self.consumption_timer = Timer(1000)
-        self.attack_timer = Timer(1000)
+        self.attack_timer = Timer(attack_timer)
         self.behavior = Behavior.IDLE
         self.eating_radius = (50)**2 # this is for the eating radius
         self.radius = (100)**2 # this is for typical detection
@@ -44,11 +46,17 @@ class Animal(ABC):
         self.picked_food_object = None
         self.is_dead = False
         self.attack_strength = attack_strength
-        self.drops = drops
+        self.loot_table = loot_table
         if is_predator:
             self.is_predator = True
         if is_predator == False:
             self.flee_timer = Timer(2000)
+
+    def general_rules(self,world):
+        self.death()
+        if self.is_dead == True:
+            world.spawn_drops(self,self.loot_table)
+
 
     # Abstract requirment that each animal requires a species_behavior brain to function
     @abstractmethod
@@ -179,11 +187,14 @@ class Animal(ABC):
 
 
 
+        
+
     
     def death(self):
         if self.health <= 0:
             self.health = 0
             self.is_dead = True
+            
 
     def attack(self,world, receiver, effect, assets):
 

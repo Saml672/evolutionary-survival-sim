@@ -1,4 +1,5 @@
 import pygame
+import random
 from src.world.camera import Camera
 class World:
 
@@ -67,6 +68,13 @@ class World:
         self.objects.append(new_object)
         return new_object
 
+    
+    def spawn_drops(self,animal, *drops):
+        spawn_radius_X = animal.location[0] + random.randint(-10,10)
+        spawn_radius_Y = animal.location[1] + random.randint(-10,10)
+        for drop in drops:
+            self.spawn_objects(drop,spawn_radius_X, spawn_radius_Y, 40, animal.assets)
+
     # spawns a new effect in game (testing method still)
     def spawn_effect(self, effect, *effect_arguments):
         new_effect = effect(*effect_arguments)
@@ -75,13 +83,12 @@ class World:
         return new_effect
     
     # searches for a target object. (can be any type of object!) then returns it
-    def object_search(self,target_obj):
+    def object_search(self, *target_obj):
         target_list = []
-        for i in range(len(self.objects)):
-
-            if (isinstance(self.objects[i],target_obj)):
+        for obj in self.objects:
+            if (isinstance(obj,target_obj)):
                 
-                target_list.append(self.objects[i])
+                target_list.append(obj)
 
         return target_list
     

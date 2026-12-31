@@ -13,6 +13,7 @@ class Asset_Manager:
         # loaded item assets
         self.berry = pygame.image.load("/Users/sammy/Programming/Python/Simulation/my_game/assets/items/berry.png")
         self.apple = pygame.image.load("/Users/sammy/Programming/Python/Simulation/my_game/assets/items/apple.png")
+        self.venison = pygame.image.load("/Users/sammy/Programming/Python/Simulation/my_game/assets/items/venison.png")
         # loaded entity assets
         # most likely gonna run into issues due to spritesheet
         self.deer = pygame.image.load("/Users/sammy/Programming/Python/Simulation/my_game/assets/animals/deer/deer.png")

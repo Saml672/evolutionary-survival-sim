@@ -4,7 +4,8 @@ import random
 import src.entities.entity_systems.consumption as consumption
 from src.entities.animals.animal import Animal
 from src.entities.items.berry import Berry
-
+from src.entities.items.apple import Apple
+from src.entities.items.venison import Venison
 # from src.entities.items.berry import Berry
 """
 What should the deer do in this simulation?
@@ -27,8 +28,9 @@ eats it (wanders around again)
 
 class Deer(Animal):
     def __init__(self, x,y, world,assets):
-        super().__init__(x,y, assets.deer,
-                         hunger=20, is_predator=False)
+        super().__init__(x,y, assets.deer,assets,
+                         hunger=20, is_predator=False,
+                         loot_table=Venison)
         self.animations = {
             "walking" : self.animation_system.spritesheet_extraction(0,0,32,32,4),
             "idle" : self.animation_system.spritesheet_extraction(0,32,32,32,3),
@@ -45,7 +47,7 @@ class Deer(Animal):
         self.food_list = None
         self.closest_distance = float("inf")
         self.distance = 0
-        self.diet = Berry
+        self.diet = [Berry,Apple]
         self.in_danger = False
         self.is_scared = False
         self.is_speed_boosted = False
@@ -61,7 +63,8 @@ class Deer(Animal):
 
     # Controls Deers brain (handles hunger, behavior, predator detection calling etc)
     def species_behavior(self,world,assets,screen):
-        self.death()
+        # self.death()
+        self.general_rules(world)
         self.predator_around(world)
         self.hunger_state()
         self.evaluate_behavior()
@@ -132,14 +135,15 @@ class Deer(Animal):
 
             self.state_timer.start_timer = pygame.time.get_ticks()
 
-    # finds the closest berry (uses a search algorithm)          
+    # finds the closest berry (uses a search algorithm)
+    # change name to search_for_food or something    
     def search_for_berry(self,world,food):
         self.picked_berry = None
 
         # search for food cannot see closest_distance causing crash 
         self.closest_distance = float("inf")
-        self.food_list = world.object_search(food)
-
+        self.food_list = world.object_search(food[0],food[1])
+        
         for i in range(len(self.food_list)):
             self.distance = (self.food_list[i].location[0] - self.location[0])**2 + (self.food_list[i].location[1] - self.location[1])**2
 

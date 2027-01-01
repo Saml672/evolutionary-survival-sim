@@ -64,20 +64,26 @@ class Wolf(Animal):
 
         
     def hunt_pray(self,world,pray,assets):
-        current_pray = self.search_for_animal(world,pray)
-        if current_pray != None:
-            print("OH THERES PRAYS")
-            self.move_toward(world,current_pray)
-            # if in radius then allow attack (have timer for attacks)
-            result = world.distance_between_two_objects(self, current_pray)
-            print(f"result of our predator and pray distance check: {result}")
 
-            # we need our timer
-            # we need to add a attack function
-            self.attack(world,current_pray, self.attack_effect, assets)
+
+        current_pray = self.search_for_animal(world,pray)
+        if self.closest_distance < self.search_radius:
+            if current_pray != None:
+                print("OH THERES PRAYS")
+                self.move_toward(world,current_pray)
+                # if in radius then allow attack (have timer for attacks)
+                result = world.distance_between_two_objects(self, current_pray)
+                print(f"result of our predator and pray distance check: {result}")
+
+                # we need our timer
+                # we need to add a attack function
+                self.attack(world,current_pray, self.attack_effect, assets)
+            else:
+                print("NO PRAYS AROUND")
+                return None
         else:
-            print("NO PRAYS AROUND")
-            return None
+            self.behavior = Behavior.WANDER
+
 
     
         

@@ -36,8 +36,8 @@ world_generation.generate_flora(land_mass.location_center[0],land_mass.location_
 # name window
 pygame.display.set_caption('Simulation')
 # resize images
-wolf_entities = world_generation.generate_entities(world_object,1,Wolf, land_mass.location_center[0] + 400,land_mass.location_center[1] + 400,world_object, asset_manage)
-deer_entities = world_generation.generate_entities(world_object,3,Deer, land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
+wolf_entities = world_generation.generate_entities(world_object,30,Wolf, land_mass.location_center[0] + 400,land_mass.location_center[1] + 400,world_object, asset_manage)
+deer_entities = world_generation.generate_entities(world_object,30,Deer, land_mass.location_center[0],land_mass.location_center[1],world_object, asset_manage)
 while running:
 
 

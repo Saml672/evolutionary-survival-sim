@@ -34,6 +34,6 @@ class Effect(ABC):
          self.effect_timer.current_time = pygame.time.get_ticks()
          if (self.effect_timer.current_time - self.effect_timer.start_timer >= self.effect_timer.timer_duration):
               self.effect_is_done = True
-              print("Effect is_done IS TRUE")
+
 
         

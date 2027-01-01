@@ -88,7 +88,7 @@ class Deer(Animal):
             self.image = pygame.transform.scale(self.image_frame, (self.size,self.size))
 
         elif self.behavior == Behavior.HUNGRY:
-            self.search_for_food(world,assets,self.diet)
+            self.food_searching_process(world,assets,self.diet)
             self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
             self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))           
         # elif self.behavior == Behavior.WALKING:
@@ -137,7 +137,7 @@ class Deer(Animal):
 
     # finds the closest berry (uses a search algorithm)
     # change name to search_for_food or something    
-    def search_for_berry(self,world,food):
+    def search_for_food(self,world,food):
         self.picked_berry = None
 
         # search for food cannot see closest_distance causing crash 
@@ -197,8 +197,8 @@ class Deer(Animal):
                 self.behavior = Behavior.WANDER
 
     #  Coordinates the searching for food sequence
-    def search_for_food(self, world,assets,food):
-        self.picked_berry = self.search_for_berry(world,food)
+    def food_searching_process(self, world,assets,food):
+        self.picked_berry = self.search_for_food(world,food)
         self.picked_food(world)
         self.search_for_flora(world,assets)
 

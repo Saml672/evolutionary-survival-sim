@@ -12,7 +12,7 @@ class Tree:
         self.image = pygame.transform.scale(assets.tree_img, (size, size))
         self.wood = random.randint(3,12)
         self.radius = 50
-        self.growth_timer = Timer(3000)
+        self.growth_timer = Timer(10000)
         self.assets = assets
         # self.texture = 
         # self.width = width

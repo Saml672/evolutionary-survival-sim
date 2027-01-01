@@ -1,11 +1,12 @@
 from src.entities.animals.animal import Animal
 from src.entities.animals.animal import Behavior
 from src.entities.animals.deer import Deer
+from src.entities.items.venison import Venison
 import random
 import pygame
 class Wolf(Animal):
     def __init__(self,x,y,world,assets):
-        super().__init__(x,y,assets.wolf,assets, is_predator = True, hunger=50, attack_strength = random.randint(25,50),attack_timer=100)
+        super().__init__(x,y,assets.wolf,assets, is_predator = True, hunger=50, attack_strength = random.randint(25,50),attack_timer=3000)
         self.animations = {
             # add animations in here
             "walking" : self.animation_system.spritesheet_extraction(0,0,32,32,6),
@@ -16,18 +17,33 @@ class Wolf(Animal):
         self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))
         self.is_on_land = world.is_on_land(self.location[0],self.location[1])
         self.is_predator = True
-        self.diet = Deer
+        self.pray_list = Deer
+        self.diet = Venison
         self.attack_range = (50)**2
 
     # Wolfs brain to control Hunger and other states
     def species_behavior(self,world,assets,screen):
-        self.death()
+        
+        self.general_rules(world)
         self.hunger_state()
         self.evaluate_behavior()
+
         if self.behavior == Behavior.HUNGRY:
-            self.hunt_pray(world,self.diet,assets)
+            # self.hunt_pray(world,self.pray_list,assets)
+            self.food_searching_process(world, self.diet,self.pray_list,assets)
             self.image_frame = self.animation_system.play_animation("walking", self.animations, 300)
             self.image = pygame.transform.scale(self.image_frame, (self.size,self.size))
+        elif self.behavior == Behavior.WANDER:
+            self.wandering(world)
+            self.image_frame = self.animation_system.play_animation("walking",self.animations, 300)
+            self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))
+        elif self.behavior == Behavior.IDLE:
+            #play idle animaton
+            self.image_frame = self.animation_system.play_animation("idle",self.animations, 2000)
+            self.image = pygame.transform.scale(self.image_frame, (self.size, self.size))
+
+        print(f"This is wolfs behavior: {self.behavior}")
+        print(f"This is the wolfs hunger: {self.hunger}")
 
 
     # method to decide behavior conditions for wolf 
@@ -48,9 +64,9 @@ class Wolf(Animal):
 
         
     def hunt_pray(self,world,pray,assets):
-        current_pray = self.search_for_food(world,pray)
+        current_pray = self.search_for_animal(world,pray)
         if current_pray != None:
-
+            print("OH THERES PRAYS")
             self.move_toward(world,current_pray)
             # if in radius then allow attack (have timer for attacks)
             result = world.distance_between_two_objects(self, current_pray)
@@ -60,9 +76,15 @@ class Wolf(Animal):
             # we need to add a attack function
             self.attack(world,current_pray, self.attack_effect, assets)
         else:
+            print("NO PRAYS AROUND")
             return None
-        
 
+    
+        
+    def food_searching_process(self, world, food,pray,assets):
+        self.picked_food_object = self.search_for_food(world,food)
+        self.picked_food(world)
+        self.hunt_pray(world,pray,assets)
 
 
 

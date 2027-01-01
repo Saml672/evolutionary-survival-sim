@@ -89,8 +89,10 @@ class World:
             if (isinstance(obj,target_obj)):
                 
                 target_list.append(obj)
-
+        # if target_list == []:
+        #     return None
         return target_list
+        
     
     def animal_search(self,target_animal):
         target_list = []
@@ -99,8 +101,20 @@ class World:
             if (isinstance(self.animals[i],target_animal)):
                 
                 target_list.append(self.animals[i])
-
+        # if target_list == []:
+        #     return None
         return target_list
+
+    # def anything_search(self,target_item, target_type):
+    #     target_list = getattr(self, target_type.world_collection)
+    #     method_list = []
+    #     for i in range(len(target_list)):
+    #         if (isinstance(target_list[i], target_item)):
+    #             method_list.append(target_list[i])
+    #     return method_list
+
+
+    
     # def spawn_animal(self, animal, *animal_arguments):
     #     new_animal = animal(*animal_arguments)
 

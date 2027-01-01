@@ -6,6 +6,7 @@ from src.core.timer import Timer
 from enum import Enum
 from src.entities.entity_systems.movement import Movement
 from src.effects.attack_effect import Attack_Effect
+import src.entities.entity_systems.consumption as consumption
 class Behavior(Enum):
     IDLE = 1
     WANDER = 2
@@ -47,6 +48,7 @@ class Animal(ABC):
         self.is_dead = False
         self.attack_strength = attack_strength
         self.loot_table = loot_table
+
         if is_predator:
             self.is_predator = True
         if is_predator == False:
@@ -81,11 +83,47 @@ class Animal(ABC):
                 print("hunger loss happening!")
 
     # Abstract requirment for each animal to have the ability to search for food
-    @abstractmethod
-    def search_for_food():
-        pass
+    # BROKEN (need to make it not use self and need to extract distances for other checks)      
+   
+    def search_for_food(self,world,food):
+        self.picked_food_object = None
+        # print("SEARCHING FOR:", food)
+        # print("DIET:", self.diet)
+        # print("WORLD OBJECTS:", world.objects)
+        # print("FOOD LIST:", self.food_list)
+        # search for food cannot see closest_distance causing crash 
+        self.closest_distance = float("inf")
+        # this search is the issue. Deer arent an object their in an animal list
+        self.food_list = world.object_search(food)
+        for i in range(len(self.food_list)):
+            self.distance = (self.food_list[i].location[0] - self.location[0])**2 + (self.food_list[i].location[1] - self.location[1])**2
+
+            if (self.distance < self.closest_distance):
+                self.closest_distance = self.distance
+                self.picked_food_object = self.food_list[i]
+                # print("Selected Berry")
+        return self.picked_food_object
 
 
+   
+    def search_for_animal(self,world,animal):
+        self.picked_food_object = None
+        # print("SEARCHING FOR:", food)
+        # print("DIET:", self.diet)
+        # print("WORLD OBJECTS:", world.objects)
+        # print("FOOD LIST:", self.food_list)
+        # search for food cannot see closest_distance causing crash 
+        self.closest_distance = float("inf")
+        # this search is the issue. Deer arent an object their in an animal list
+        self.food_list = world.animal_search(animal)
+        for i in range(len(self.food_list)):
+            self.distance = (self.food_list[i].location[0] - self.location[0])**2 + (self.food_list[i].location[1] - self.location[1])**2
+
+            if (self.distance < self.closest_distance):
+                self.closest_distance = self.distance
+                self.picked_food_object = self.food_list[i]
+                # print("Selected Berry")
+        return self.picked_food_object
 
     # basic wandering method (randomly go left,right,up, or down)
     def wandering(self,world):
@@ -168,22 +206,29 @@ class Animal(ABC):
         print(type(self).__name__, "moving at speed:", self.speed)
 
 
-    # BROKEN (need to make it not use self and need to extract distances for other checks)         
-    def search_for_food(self,world,food):
-        self.picked_food_object = None
 
-        # search for food cannot see closest_distance causing crash 
-        self.closest_distance = float("inf")
-        self.food_list = world.animal_search(food)
 
-        for i in range(len(self.food_list)):
-            self.distance = (self.food_list[i].location[0] - self.location[0])**2 + (self.food_list[i].location[1] - self.location[1])**2
+    # decides whether to eat it or move toward it
+    # WORK IN PROGRESS FIX THIS!
+    def picked_food(self,world):
+        # this then determines if we picked a berry. then the deer can eat it or ignore
+        if (self.picked_food_object != None):
+            self.consumption_timer.current_time = pygame.time.get_ticks()
+            if (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and self.closest_distance <= self.eating_radius:
+                consumption.consume(self.picked_food_object,self)
+                self.is_moving_toward = False
+                # print("Consumed Berry!")
+                world.objects.remove(self.picked_food_object)
+                self.picked_food_object = None
+                self.consumption_timer.start_timer = pygame.time.get_ticks()
+            # if consumption timer is done and your closest distance is farther then radius (then find the berrys offset and move toward it)
+            elif (self.consumption_timer.current_time - self.consumption_timer.start_timer >= self.consumption_timer.timer_duration) and self.closest_distance > self.eating_radius:
+                self.move_toward(world,self.picked_food_object)
 
-            if (self.distance < self.closest_distance):
-                self.closest_distance = self.distance
-                self.picked_food_object = self.food_list[i]
-                # print("Selected Berry")
-        return self.picked_food_object
+    # WORK IN PROGRESS
+    def food_searching_process(self, world, food):
+        self.picked_food_object = self.search_for_food(world,food)
+        self.picked_food(world)
 
 
 

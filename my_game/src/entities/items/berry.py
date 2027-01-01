@@ -8,3 +8,4 @@ class Berry:
         self.saturation = 4
         self.edible = True
         self.radius = 50
+        
